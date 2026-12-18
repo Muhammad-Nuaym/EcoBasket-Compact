@@ -83,7 +83,7 @@ const productSchema = new mongoose.Schema(
       default: 'Eco-Friendly',
       trim: true,
     },
-    // Descriptive sustainability attributes displayed on ProductDetailsPage and ComparePage.
+    // Descriptive sustainability attributes displayed on ProductDetailsPage.
     material: {
       type: String,
       required: [true, 'Primary material is required'],

@@ -2,11 +2,10 @@
 import { useState } from 'react';
 // Import Link to navigate to the individual ProductDetailsPage when clicking the image or title.
 import { Link } from 'react-router-dom';
-// Import icons for rating stars, cart, comparison scale, checkmark, and Eco Score leaf.
-import { Star, ShoppingCart, Scale, Check, Leaf } from 'lucide-react';
-// Import shared Context hooks for cart updates, comparison toggles, and toast messages.
+// Import icons for rating stars, cart, and Eco Score leaf.
+import { Star, ShoppingCart, Leaf } from 'lucide-react';
+// Import shared Context hooks for cart updates and toast messages.
 import { useCart } from '../context/CartContext';
-import { useCompare } from '../context/CompareContext';
 import { useToast } from '../context/ToastContext';
 // Import currency formatter (`₹`) from frontend/src/utils/currency.js.
 import { formatINR } from '../utils/currency';
@@ -19,13 +18,9 @@ import SafeImage from './SafeImage';
  */
 const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
-  const { isInCompare, toggleCompare } = useCompare();
   const { showToast } = useToast();
   // Prevents double-clicking "Add to Cart" while an API request is in flight.
   const [adding, setAdding] = useState(false);
-
-  // Check whether this product is currently in the visitor's comparison list.
-  const compared = isInCompare(product._id);
 
   // Only render a crossed-out original price if the product carries a valid higher originalPrice.
   const hasOriginalPrice =
@@ -54,23 +49,9 @@ const ProductCard = ({ product }) => {
     }
   };
 
-  /**
-   * Adds or removes this product from CompareContext (max 4 products) and displays feedback.
-   */
-  const handleCompare = () => {
-    const result = toggleCompare(product._id);
-    if (result.limitReached) {
-      showToast('error', 'You can compare up to 4 products at once.');
-    } else if (result.added) {
-      showToast('success', `${product.name} added to comparison.`);
-    } else {
-      showToast('success', `${product.name} removed from comparison.`);
-    }
-  };
-
   return (
     <article className="product-card">
-      {/* Top image area with floating Eco Score badge and Compare toggle button. */}
+      {/* Top image area with floating Eco Score badge. */}
       <div className="product-img-frame">
         <div className="product-img-wrap">
           <Link to={`/products/${product._id}`} style={{ display: 'block', height: '100%' }}>
@@ -83,16 +64,6 @@ const ProductCard = ({ product }) => {
               <span>Eco: {product.ecoScore}/100</span>
             </div>
           )}
-
-          <button
-            type="button"
-            className={`product-compare-circle ${compared ? 'active' : ''}`}
-            onClick={handleCompare}
-            title={compared ? 'Remove from comparison' : 'Add to Green Comparison'}
-            aria-label={compared ? 'Remove from comparison' : 'Add to Green Comparison'}
-          >
-            {compared ? <Check size={15} /> : <Scale size={15} />}
-          </button>
         </div>
       </div>
 

@@ -1,9 +1,8 @@
 // Import React Router components to enable client-side navigation between pages without full browser reloads.
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-// Import our four shared Context Providers so login, cart, comparison, and toast state are available everywhere.
+// Import our three shared Context Providers so login, cart, and toast state are available everywhere.
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
-import { CompareProvider } from './context/CompareContext';
 import { ToastProvider } from './context/ToastContext';
 // Import layout chrome (Navbar and Footer) and the ProtectedRoute guard component.
 import Navbar from './components/Navbar';
@@ -18,7 +17,6 @@ import CartPage from './pages/CartPage';
 import CheckoutPage from './pages/CheckoutPage';
 import OrdersPage from './pages/OrdersPage';
 import OrderDetailPage from './pages/OrderDetailPage';
-import ComparePage from './pages/ComparePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ProfilePage from './pages/ProfilePage';
@@ -66,8 +64,7 @@ function App() {
       <ToastProvider>
         <AuthProvider>
           <CartProvider>
-            <CompareProvider>
-              {/* Full-height flex column keeps the Footer pushed to the bottom even on short pages. */}
+            {/* Full-height flex column keeps the Footer pushed to the bottom even on short pages. */}
               <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
                 <Navbar />
                 <main style={{ flex: 1 }}>
@@ -78,7 +75,6 @@ function App() {
                     {/* `:id` is a dynamic URL parameter read by ProductDetailsPage using useParams(). */}
                     <Route path="/products/:id" element={<ProductDetailsPage />} />
                     <Route path="/cart" element={<CartPage />} />
-                    <Route path="/compare" element={<ComparePage />} />
                     <Route path="/about" element={<AboutPage />} />
                     <Route
                       path="/privacy"
@@ -149,7 +145,6 @@ function App() {
                 </main>
                 <Footer />
               </div>
-            </CompareProvider>
           </CartProvider>
         </AuthProvider>
       </ToastProvider>

@@ -31,7 +31,7 @@ It follows a **Client–Server (3-tier) architecture**:
 +-----------------------------------+
 ```
 
-1. **Presentation Layer (Frontend)**: React renders the UI in the browser, manages client-side state (auth, cart, comparison, toasts), and sends API requests using Axios.
+1. **Presentation Layer (Frontend)**: React renders the UI in the browser, manages client-side state (auth, cart, toasts), and sends API requests using Axios.
 2. **Application Layer (Backend)**: Node.js and Express receive HTTP requests, verify authentication/roles through middleware, run business logic inside controllers, and return structured JSON responses.
 3. **Data Layer (Database)**: MongoDB stores persistent records (`User`, `Product`, `Order`), and Mongoose enforces schemas, validation, and hooks.
 
@@ -79,23 +79,21 @@ frontend/
     ├── context/
     │   ├── AuthContext.jsx     # Logged-in user, JWT session persistence, login/register/logout
     │   ├── CartContext.jsx     # Guest localStorage cart + MongoDB cart + login merge
-    │   ├── CompareContext.jsx  # Up to 4 product IDs stored in localStorage for comparison
     │   └── ToastContext.jsx    # Global temporary success/error toast notifications
     ├── components/
-    │   ├── Navbar.jsx          # Announcement bar, category dropdown, search, cart/compare counts
+    │   ├── Navbar.jsx          # Announcement bar, category dropdown, search, cart count
     │   ├── Footer.jsx          # Brand summary, category/support links, COD & contact info
-    │   ├── ProductCard.jsx     # Reusable product card with Eco Score badge, Add to Cart, Compare
+    │   ├── ProductCard.jsx     # Reusable product card with Eco Score badge and Add to Cart
     │   ├── ProtectedRoute.jsx  # Route guard redirecting guests to /login and blocking non-admins
     │   ├── SafeImage.jsx       # Image wrapper falling back to /images/cotton-tote.jpg on error
     │   ├── BrandLogo.jsx       # Reusable SVG basket-and-leaf logo
     │   └── SectionDecor.jsx    # Decorative SVG wave dividers and botanical accents
     └── pages/
-        ├── HomePage.jsx        # Hero carousel, categories, featured products, compare spotlight
+        ├── HomePage.jsx        # Hero carousel, categories, featured products, sustainability promo
         ├── ShopPage.jsx        # Search, category, price, Eco Score, stock filters, and sorting
         ├── ProductDetailsPage.jsx # Full specs, 4-pillar Eco Score bars, add-to-cart, related items
         ├── CartPage.jsx        # Item quantity controls, free-shipping progress bar, subtotal
         ├── CheckoutPage.jsx    # Delivery address form validation & Cash on Delivery order placement
-        ├── ComparePage.jsx     # Side-by-side comparison table (2-4 products) + rubric cards
         ├── LoginPage.jsx       # Customer/Admin login form + demo credential fill buttons
         ├── RegisterPage.jsx    # New customer registration form with validation
         ├── ProfilePage.jsx     # Account summary and quick links to orders, cart, admin
@@ -123,7 +121,7 @@ backend/
 │   └── adminRoutes.js          # /api/admin/stats (admin only)
 ├── controllers/
 │   ├── authController.js       # registerUser, loginUser, getUserProfile
-│   ├── productController.js    # getProducts, getCategories, compareProducts, getEcoRubric, CRUD
+│   ├── productController.js    # getProducts, getCategories, getEcoRubric, CRUD
 │   ├── cartController.js       # formatCartResponse, getCart, addToCart, updateCartItem, remove, clear
 │   └── orderController.js      # createOrder, getMyOrders, getOrderById, getAllOrders, status updates, stats
 ├── middleware/
@@ -142,10 +140,10 @@ backend/
 
 ## 4. Important Files & Responsibilities
 
-- **`frontend/src/App.jsx`**: Wraps the app in `<BrowserRouter>`, `<ToastProvider>`, `<AuthProvider>`, `<CartProvider>`, and `<CompareProvider>`. Notice `CartProvider` is placed inside `AuthProvider` because `CartContext` reads `isAuthenticated` to switch between `localStorage` and MongoDB.
+- **`frontend/src/App.jsx`**: Wraps the app in `<BrowserRouter>`, `<ToastProvider>`, `<AuthProvider>`, and `<CartProvider>`. Notice `CartProvider` is placed inside `AuthProvider` because `CartContext` reads `isAuthenticated` to switch between `localStorage` and MongoDB.
 - **`frontend/src/services/api.js`**: Centralizes `API_BASE_URL` (`import.meta.env.VITE_API_URL || 'http://localhost:5000/api'`) and creates one Axios instance (`api`). Every protected API call automatically includes the JWT via `api.interceptors.request.use(...)`.
 - **`backend/server.js`**: Configures `trust proxy`, dynamic CORS validation via `getAllowedOrigins()`, JSON parsing, `/api/health`, mounts all 5 feature route modules, and registers `notFound` + `errorHandler` last. Exports `app` without binding a port when imported by tests (`if (require.main === module)`).
-- **`backend/utils/ecoScore.js`**: Holds the 4-pillar `ECO_SCORE_RUBRIC`, `calculateEcoScore()`, and `getEcoGrade()`. Used by both `Product.js` (on save) and `productController.js` (for comparison and `/eco-rubric`).
+- **`backend/utils/ecoScore.js`**: Holds the 4-pillar `ECO_SCORE_RUBRIC`, `calculateEcoScore()`, and `getEcoGrade()`. Used by both `Product.js` (on save) and `productController.js` (`/eco-rubric`).
 
 ---
 
@@ -217,12 +215,7 @@ EcoBasket enforces **defense-in-depth** at two levels:
 - **Logged-In Mode**: Stores cart items in `user.cart` in MongoDB. `formatCartResponse()` populates product details, automatically cleans up any deleted products, and returns `{ items, subtotal, itemCount }`.
 - **Guest-to-User Merge**: When a guest logs in or registers, `isAuthenticated` becomes `true`, triggering `loadCart()` in `CartContext.jsx`. It loops over `ecobasket_guest_cart`, sends each item to `POST /api/cart`, removes `ecobasket_guest_cart`, and loads the merged database cart.
 
-### C. Product Comparison (`CompareContext.jsx`, `ComparePage.jsx`, `compareProducts`)
-- `CompareContext` stores up to **4** selected product IDs in `localStorage` (`ecobasket_compare_ids`).
-- When at least 2 IDs are selected, `ComparePage.jsx` calls `GET /api/products/compare?ids=...`.
-- `compareProducts()` validates 2–4 IDs, queries MongoDB with `$in`, preserves the user's selection order, attaches `ecoGrade`, calculates `highlights` (`highestEcoScore` and `lowestPrice`), and includes `ECO_SCORE_RUBRIC`.
-
-### D. Checkout & Orders (`CheckoutPage.jsx`, `orderController.js`, `OrdersPage.jsx`, `OrderDetailPage.jsx`)
+### C. Checkout & Orders (`CheckoutPage.jsx`, `orderController.js`, `OrdersPage.jsx`, `OrderDetailPage.jsx`)
 1. `CheckoutPage.jsx` (protected route) validates delivery fields (`fullName`, `email`, `phone`, `houseNumber`, `addressLine`, `city`, `state`, `postalCode`) and enforces **Cash on Delivery (COD)**.
 2. `POST /api/orders` runs `createOrder()` on the backend:
    - Rejects any `paymentMethod` other than `'COD'`.
@@ -240,7 +233,7 @@ EcoBasket enforces **defense-in-depth** at two levels:
 ## 9. Admin Dashboard (`AdminDashboardPage.jsx`, `adminRoutes.js`, `orderController.js`, `productController.js`)
 
 Protected by both `<ProtectedRoute adminOnly>` in React and `protect, adminOnly` on backend routes:
-- **Tab 1 – Overview & Analytics**: Calls `GET /api/admin/stats` (`getAdminStats`), which uses `Promise.all()` to run counts (`Product.countDocuments()`, `User.countDocuments()`, `Order.countDocuments()`), low-stock lookup (`stock <= 10`), MongoDB `aggregate()` pipelines for order status counts and total order value, and recent orders.
+- **Tab 1 – Overview & Analytics**: Calls `GET /api/admin/stats` (`getAdminStats`), which uses `Promise.all()` to run counts (`Product.countDocuments()`, `User.countDocuments()`, `Order.countDocuments()`), low-stock lookup (`stock <= 10`), simple JavaScript counting for order status breakdown and total order value, and recent orders.
 - **Tab 2 – Products & Inventory**: Supports adding, editing, deleting products, quick `-` / `+` stock adjustments, and local filtering. Shows a live Eco Score preview (`livePreviewEcoScore`) while editing; `updateProduct` calls `product.save()` so the Mongoose `pre('save')` hook recomputes the authoritative score.
 - **Tab 3 – Customer Orders**: Filters orders by status (`GET /api/orders?status=...`), updates fulfillment status (`PATCH /api/orders/:id/status`), and records COD cash collection separately (`PATCH /api/orders/:id/payment-status` -> `'Paid'`).
 
@@ -287,7 +280,7 @@ In `ecoScore.js`, `calculateEcoScore()` passes each value through `clamp(value, 
 | `calculateEcoScore(...)` | `backend/utils/ecoScore.js` | Clamps the 4 sustainability pillars and computes `ecoScore` out of 100. |
 | `formatCartResponse(userId)` | `backend/controllers/cartController.js` | Populates `cart.product`, drops deleted products, computes `subtotal` & `itemCount`. |
 | `createOrder(req, res)` | `backend/controllers/orderController.js` | Validates COD & address, computes prices from DB, saves Order, deducts stock, clears cart. |
-| `getAdminStats(req, res)` | `backend/controllers/orderController.js` | Runs `Promise.all` with `countDocuments` and `Order.aggregate` for admin metrics. |
+| `getAdminStats(req, res)` | `backend/controllers/orderController.js` | Runs `Promise.all` with `countDocuments` and JavaScript loop stats for admin metrics. |
 | `api.interceptors.request` | `frontend/src/services/api.js` | Automatically attaches `Authorization: Bearer <token>` from `localStorage`. |
 | `loadCart()` | `frontend/src/context/CartContext.jsx` | Merges guest `localStorage` cart into MongoDB on login, or loads guest cart when logged out. |
 

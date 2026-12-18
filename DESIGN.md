@@ -23,9 +23,8 @@
   4. Shop by Category: `#EAF1E6` (Light Sage)
   5. Featured Products: `#FFFFFF` (White)
   6. Why Choose EcoBasket: `#F1F5EC` (Pale Green)
-  7. Green Product Comparison: `#F1EBDD` (Soft Beige)
-  8. Sustainable Living: `#EAF1E6` (Light Sage)
-  9. Promotional Cards: Forest `#174F32`, Sage `#8EAA88`, Cream `#F8F6EF`
-  10. Footer: Warm Cream `#F8F6EF` with subtle Light Sage `#EAF1E6` bottom organic hill wave
+  7. Sustainable Living: `#EAF1E6` (Light Sage)
+  8. Promotional Cards: Forest `#174F32`, Sage `#8EAA88`, Cream `#F8F6EF`
+  9. Footer: Warm Cream `#F8F6EF` with subtle Light Sage `#EAF1E6` bottom organic hill wave
 - **Auth Surfaces:**
   - Warm Cream `#F8F6EF` full canvas, subtle left lifestyle backdrop + right botanical leaf accents, centered rounded split card (Deep Forest Green `#123B29` left / White `#FFFFFF` right), curved Light Sage `#EAF1E6` bottom benefits strip.

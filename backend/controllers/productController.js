@@ -34,7 +34,7 @@ const parseCharacteristics = (value) => {
 /**
  * @desc    Get all products with optional search, category, price, ecoScore, stock filtering, and sorting
  * @route   GET /api/products
- * @access  Public (used by HomePage, ShopPage, ComparePage, and AdminDashboardPage)
+ * @access  Public (used by HomePage, ShopPage, and AdminDashboardPage)
  */
 const getProducts = async (req, res, next) => {
   try {
@@ -119,15 +119,11 @@ const getProducts = async (req, res, next) => {
  */
 const getCategories = async (req, res, next) => {
   try {
-    // Use a MongoDB aggregation pipeline ($group) to count how many products exist per category.
-    const counts = await Product.aggregate([
-      { $group: { _id: '$category', count: { $sum: 1 } } },
-    ]);
-
-    // Convert the aggregation array into a fast lookup object like { "Personal Care": 2, ... }.
+    // Load only the `category` field of all products and count items per category in plain JS.
+    const products = await Product.find().select('category');
     const countMap = {};
-    counts.forEach((entry) => {
-      countMap[entry._id] = entry.count;
+    products.forEach((item) => {
+      countMap[item.category] = (countMap[item.category] || 0) + 1;
     });
 
     // Return all 8 official categories in consistent order, using 0 if any category currently has no items.
@@ -146,87 +142,9 @@ const getCategories = async (req, res, next) => {
 };
 
 /**
- * @desc    Compare 2 to 4 products side by side with Eco Score breakdown and highlights
- * @route   GET /api/products/compare?ids=id1,id2,id3
- * @access  Public (used by ComparePage.jsx)
- */
-const compareProducts = async (req, res, next) => {
-  try {
-    const { ids } = req.query;
-
-    // Require the ?ids= query parameter before splitting.
-    if (!ids || !ids.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: 'Please provide at least 2 product IDs using ?ids=id1,id2',
-      });
-    }
-
-    // Split comma-separated IDs, trim spaces, and drop empty strings.
-    const idList = ids
-      .split(',')
-      .map((id) => id.trim())
-      .filter(Boolean);
-
-    // Comparison requires at least 2 products and caps at 4 so the table remains readable.
-    if (idList.length < 2) {
-      return res.status(400).json({
-        success: false,
-        message: 'Please select at least 2 products to compare.',
-      });
-    }
-
-    if (idList.length > 4) {
-      return res.status(400).json({
-        success: false,
-        message: 'You can compare up to 4 products at a time.',
-      });
-    }
-
-    // Fetch all requested products in one MongoDB query using the $in operator.
-    const products = await Product.find({ _id: { $in: idList } });
-
-    // Confirm at least 2 valid products were actually found in MongoDB.
-    if (products.length < 2) {
-      return res.status(404).json({
-        success: false,
-        message: 'Could not find enough matching products to compare.',
-      });
-    }
-
-    // Keep columns in the exact order the user selected them and attach a readable ecoGrade label.
-    const orderedProducts = idList
-      .map((id) => products.find((p) => p._id.toString() === id))
-      .filter(Boolean)
-      .map((product) => ({
-        ...product.toObject(),
-        ecoGrade: getEcoGrade(product.ecoScore),
-      }));
-
-    // Compute comparison highlights so ComparePage can badge "Top Eco Score" and "Best Value".
-    const highestEcoScore = Math.max(...orderedProducts.map((p) => p.ecoScore));
-    const lowestPrice = Math.min(...orderedProducts.map((p) => p.price));
-
-    return res.status(200).json({
-      success: true,
-      data: {
-        products: orderedProducts,
-        highlights: {
-          highestEcoScore,
-          lowestPrice,
-        },
-        rubric: ECO_SCORE_RUBRIC,
-      },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-/**
  * @desc    Return documented 100-point Eco Score rubric
  * @route   GET /api/products/eco-rubric
- * @access  Public (used by ComparePage and AboutPage)
+ * @access  Public (used by AboutPage)
  */
 const getEcoRubric = (req, res) => {
   return res.status(200).json({
@@ -436,7 +354,6 @@ const deleteProduct = async (req, res, next) => {
 module.exports = {
   getProducts,
   getCategories,
-  compareProducts,
   getEcoRubric,
   getProductById,
   createProduct,

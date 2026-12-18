@@ -1,9 +1,9 @@
 // Import React hooks for state, lifecycle effects, and memoized API callbacks.
 import { useEffect, useState, useCallback } from 'react';
-// Import useSearchParams to read/write URL query strings (?category=...&search=...) and Link for navigation.
-import { useSearchParams, Link } from 'react-router-dom';
-// Import filter, search, comparison, and empty-state icons.
-import { Search, SlidersHorizontal, RotateCcw, Scale, ChevronDown, PackageSearch } from 'lucide-react';
+// Import useSearchParams to read/write URL query strings (?category=...&search=...).
+import { useSearchParams } from 'react-router-dom';
+// Import filter, search, and empty-state icons.
+import { Search, SlidersHorizontal, RotateCcw, ChevronDown, PackageSearch } from 'lucide-react';
 // Import productAPI (GET /api/products and GET /api/products/categories).
 import { productAPI } from '../services/api';
 // Import reusable product tile and decorative sprig.
@@ -141,10 +141,6 @@ const ShopPage = () => {
               plastic-free and reusable essentials.
             </p>
           </div>
-
-          <Link to="/compare" className="btn btn-outline btn-pill">
-            <Scale size={16} /> Compare Products
-          </Link>
         </div>
       </section>
 

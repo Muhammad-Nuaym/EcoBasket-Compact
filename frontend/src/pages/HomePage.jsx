@@ -1,7 +1,7 @@
 // Import React hooks: useEffect runs API requests/timers after mount; useState stores page data and UI states.
 import { useEffect, useState } from 'react';
-// Import Link for client-side navigation and useNavigate for programmatic redirection (e.g., Compare button).
-import { Link, useNavigate } from 'react-router-dom';
+// Import Link for client-side navigation.
+import { Link } from 'react-router-dom';
 // Import UI icons from lucide-react.
 import {
   ArrowRight,
@@ -10,17 +10,13 @@ import {
   Leaf,
   Award,
   PackageCheck,
-  Check,
   ShieldCheck,
   ShoppingBag,
 } from 'lucide-react';
 // Import product API helpers from frontend/src/services/api.js.
 import { productAPI } from '../services/api';
-// Import Context hooks for toast notifications and Green Product Comparison selection.
+// Import Context hook for toast notifications.
 import { useToast } from '../context/ToastContext';
-import { useCompare } from '../context/CompareContext';
-// Import INR currency formatter from frontend/src/utils/currency.js.
-import { formatINR } from '../utils/currency';
 // Import reusable UI components.
 import ProductCard from '../components/ProductCard';
 import SafeImage from '../components/SafeImage';
@@ -104,24 +100,20 @@ const WHY_CHOOSE_ITEMS = [
   {
     Icon: ShieldCheck,
     title: 'Conscious Shopping',
-    description: 'Side-by-side product comparison, COD checkout, and live order tracking.',
+    description: 'Verified Eco Score ratings, COD checkout, and live order tracking.',
   },
 ];
 
 /**
  * HomePage component (`/`):
- * Renders the 7 editorial storefront sections, fetches live products/categories from MongoDB,
+ * Renders the 6 editorial storefront sections, fetches live products/categories from MongoDB,
  * and manages the auto-advancing hero carousel.
  */
 const HomePage = () => {
   const { showToast } = useToast();
-  const { setCompareList } = useCompare();
-  const navigate = useNavigate();
 
   // Products displayed in the "Featured Products" grid (up to 4).
   const [featuredProducts, setFeaturedProducts] = useState([]);
-  // Top 3 Eco Score products previewed in the "Green Product Comparison" spotlight.
-  const [compareProducts, setCompareProducts] = useState([]);
   // All 8 categories with live counts returned by GET /api/products/categories.
   const [categories, setCategories] = useState([]);
   // Controls skeleton loading cards while initial homepage requests are running.
@@ -130,21 +122,18 @@ const HomePage = () => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
 
-  // Fetch featured products, top Eco Score products, and category counts in parallel on page mount.
+  // Fetch featured products and category counts in parallel on page mount.
   useEffect(() => {
     const fetchHomepageData = async () => {
       try {
-        // Promise.all runs all 3 API calls at the same time so the page finishes loading faster.
-        const [featuredRes, allRes, catRes] = await Promise.all([
+        // Promise.all runs both API calls at the same time so the page finishes loading faster.
+        const [featuredRes, catRes] = await Promise.all([
           productAPI.getAll({ featured: 'true' }),
-          productAPI.getAll({ sort: 'eco_desc' }),
           productAPI.getCategories(),
         ]);
         const featuredList = featuredRes.data.data || [];
-        const allList = allRes.data.data || [];
-        // Keep the homepage uncluttered by showing 4 featured cards and 3 comparison spotlight items.
+        // Keep the homepage uncluttered by showing 4 featured cards.
         setFeaturedProducts(featuredList.slice(0, 4));
-        setCompareProducts(allList.slice(0, 3));
         setCategories(catRes.data.data || []);
       } catch {
         showToast('error', 'Could not load storefront products.');
@@ -181,15 +170,6 @@ const HomePage = () => {
   // Step forward one slide, wrapping from the last slide back to index 0.
   const handleNextSlide = () => {
     setActiveSlide((prev) => (prev + 1) % totalSlides);
-  };
-
-  // Load the 3 spotlight products into CompareContext and navigate directly to /compare.
-  const handleCompareSpotlight = () => {
-    const source = compareProducts.length >= 2 ? compareProducts : featuredProducts;
-    if (source.length >= 2) {
-      setCompareList(source.slice(0, 3).map((p) => p._id));
-    }
-    navigate('/compare');
   };
 
   // Fallback to slide 0 if activeSlide is ever out of bounds.
@@ -406,111 +386,9 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* 5. Green Product Comparison — Soft Beige (#F1EBDD) */}
-      <section className="section-band section-band-beige">
-        <SectionWaveDivider fill="#F1F5EC" variant="wave" flip />
-        <BotanicalSprig side="left" />
-        <BotanicalSprig side="right" />
-
-        <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="compare-spotlight-grid">
-            <div>
-              <h2 className="section-title" style={{ marginBottom: '0.65rem' }}>
-                Green Product Comparison
-              </h2>
-              <p
-                style={{
-                  color: 'var(--color-charcoal-soft)',
-                  fontSize: '0.98rem',
-                  marginBottom: '1.25rem',
-                  lineHeight: 1.65,
-                }}
-              >
-                Compare products. Choose greener. Evaluate primary materials, reusability lifespan,
-                packaging impact, and 100-point Eco Scores side by side.
-              </p>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '1.5rem' }}>
-                <span className="eco-badge" style={{ backgroundColor: '#FFFFFF' }}>Material (30)</span>
-                <span className="eco-badge" style={{ backgroundColor: '#FFFFFF' }}>Reusability (30)</span>
-                <span className="eco-badge" style={{ backgroundColor: '#FFFFFF' }}>Packaging (20)</span>
-                <span className="eco-badge" style={{ backgroundColor: '#FFFFFF' }}>Lifecycle (20)</span>
-              </div>
-
-              <button
-                type="button"
-                className="btn btn-primary btn-lg btn-pill"
-                onClick={handleCompareSpotlight}
-              >
-                Compare Products <ArrowRight size={17} aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="compare-matrix-card">
-              <div className="compare-ref-columns">
-                {compareProducts.map((item, idx) => (
-                  <div key={item._id} className="compare-ref-col">
-                    {idx < compareProducts.length - 1 && (
-                      <span className="compare-vs-badge" aria-hidden="true">VS</span>
-                    )}
-
-                    <Link to={`/products/${item._id}`}>
-                      <SafeImage src={item.image} alt={item.name} className="compare-ref-thumb" />
-                    </Link>
-
-                    <Link
-                      to={`/products/${item._id}`}
-                      style={{
-                        fontFamily: 'var(--font-brand)',
-                        fontWeight: 700,
-                        fontSize: '0.88rem',
-                        color: 'var(--color-deep-green)',
-                        lineHeight: 1.25,
-                        minHeight: '2.2rem',
-                      }}
-                    >
-                      {item.name}
-                    </Link>
-
-                    <div className="compare-ref-score-pill tabular-nums">
-                      <Leaf size={13} aria-hidden="true" />
-                      <span>{item.ecoScore}/100</span>
-                    </div>
-
-                    <strong
-                      className="tabular-nums"
-                      style={{ fontSize: '0.96rem', color: 'var(--color-forest)', marginBottom: '0.65rem' }}
-                    >
-                      {formatINR(item.price)}
-                    </strong>
-
-                    <ul className="compare-ref-attrs">
-                      <li>
-                        <Check size={13} color="var(--color-forest)" style={{ flexShrink: 0, marginTop: '3px' }} />
-                        <span>{item.material}</span>
-                      </li>
-                      <li>
-                        <Check size={13} color="var(--color-forest)" style={{ flexShrink: 0, marginTop: '3px' }} />
-                        <span>{item.packagingType}</span>
-                      </li>
-                      {item.sustainabilityCharacteristics?.[0] && (
-                        <li>
-                          <Check size={13} color="var(--color-forest)" style={{ flexShrink: 0, marginTop: '3px' }} />
-                          <span>{item.sustainabilityCharacteristics[0]}</span>
-                        </li>
-                      )}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Sustainable Living Editorial — Light Sage (#EAF1E6) */}
+      {/* 5. Sustainable Living Editorial — Light Sage (#EAF1E6) */}
       <section className="section-band section-band-sage">
-        <SectionWaveDivider fill="#F1EBDD" variant="arch" />
+        <SectionWaveDivider fill="#F1F5EC" variant="arch" />
         <BotanicalSprig side="left" />
 
         <div className="container" style={{ position: 'relative', zIndex: 2 }}>

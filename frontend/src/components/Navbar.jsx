@@ -6,7 +6,6 @@ import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
   Leaf,
   ShoppingCart,
-  Scale,
   User,
   LogOut,
   ShieldCheck,
@@ -18,17 +17,16 @@ import {
   Truck,
   Sparkles,
 } from 'lucide-react';
-// Import shared Context hooks for user session, cart counter, and comparison counter.
+// Import shared Context hooks for user session and cart counter.
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { useCompare } from '../context/CompareContext';
 // Import productAPI to populate the Shop category dropdown with live counts from MongoDB.
 import { productAPI } from '../services/api';
 import BrandLogo from './BrandLogo';
 
 /**
  * Navbar component: persistent top announcement bar + sticky navigation bar shown on all pages.
- * Connects to AuthContext, CartContext, and CompareContext so login state and item badges update live.
+ * Connects to AuthContext and CartContext so login state and item badges update live.
  */
 const Navbar = () => {
   // Controls whether the mobile slide-down menu is open.
@@ -40,10 +38,9 @@ const Navbar = () => {
   // Controlled input state for the desktop and mobile product search bars.
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Read live auth status, cart item count, and comparison selection count from Context.
+  // Read live auth status and cart item count from Context.
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { cart } = useCart();
-  const { compareIds } = useCompare();
   const navigate = useNavigate();
   const location = useLocation();
   // DOM reference pointing to the Shop dropdown wrapper so we can detect clicks outside it.
@@ -179,17 +176,6 @@ const Navbar = () => {
               )}
             </div>
 
-            {/* Compare link showing live count pill when at least 1 product is selected. */}
-            <NavLink
-              to="/compare"
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-            >
-              <Scale size={15} aria-hidden="true" />
-              Compare
-              {compareIds.length > 0 && (
-                <span className="count-pill tabular-nums">{compareIds.length}</span>
-              )}
-            </NavLink>
 
             {/* Track Order directs guests to /login or signed-in users to /orders. */}
             <NavLink

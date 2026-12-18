@@ -15,27 +15,26 @@
 ### What is EcoBasket?
 **EcoBasket** ("Shop Eco-Friendly. Live Sustainably.") is an online shopping website built specifically for eco-friendly everyday products in India, priced in **Indian Rupees (₹)**. Just like Amazon or Flipkart, customers can open EcoBasket in a web browser, browse categories, search for items, add products to a shopping cart, and place orders for home delivery.
 
-What makes EcoBasket special is its focus on sustainability. Every product has a clear **Eco Score out of 100** that tells shoppers how eco-friendly the item really is, along with a **Compare** tool to check up to 4 products side by side before buying.
+What makes EcoBasket special is its focus on sustainability. Every product has a clear **Eco Score out of 100** that tells shoppers how eco-friendly the item really is across four transparent categories before buying.
 
 ### Why Did We Build It?
 We built EcoBasket to learn and demonstrate how a complete, real-world full-stack web application works from start to finish using the **MERN stack** (`MongoDB`, `Express.js`, `React.js`, `Node.js`). We also wanted to show how web applications solve an everyday consumer problem: making sustainable shopping simple, transparent, and trustworthy.
 
 ### What Problem Does It Solve?
-When people try to buy eco-friendly products on regular shopping sites, they face three common problems:
+When people try to buy eco-friendly products on regular shopping sites, they face two common problems:
 
 1. **"Greenwashing" (Fake or Vague Eco Claims):** Many products say *"Green"* or *"Natural"* without showing real reasons. **EcoBasket solves this** by showing a 4-part **100-point Eco Score** (Material, Reusability, Packaging, and Lifecycle) on every product page. *(Note: This Eco Score is an educational scoring system created for our project, not an official government or legal certificate.)*
-2. **Hard to Compare Sustainable Choices:** Shoppers normally open many browser tabs to compare price and eco impact. **EcoBasket solves this** with the `/compare` page, where customers compare 2 to 4 products together in one simple table.
-3. **Cart Loss & Checkout Confusion:** Many beginner websites lose your cart if you are not logged in first, or trust prices sent by the browser. **EcoBasket solves this** by saving a guest's cart in the browser (`localStorage`), automatically merging it into the database when they log in, and calculating the final **Cash on Delivery (COD)** total safely on the backend server.
+2. **Cart Loss & Checkout Confusion:** Many beginner websites lose your cart if you are not logged in first, or trust prices sent by the browser. **EcoBasket solves this** by saving a guest's cart in the browser (`localStorage`), automatically merging it into the database when they log in, and calculating the final **Cash on Delivery (COD)** total safely on the backend server.
 
 ### Who Will Use EcoBasket?
-- **Guest Visitors:** Anyone opening `ecobaskets.vercel.app` can browse products, filter by category or Eco Score, compare items, and add items to a temporary cart without creating an account.
+- **Guest Visitors:** Anyone opening `ecobaskets.vercel.app` can browse products, filter by category or Eco Score, and add items to a temporary cart without creating an account.
 - **Registered Customers:** Signed-in shoppers keep their cart saved across devices, check out using **Cash on Delivery (COD)**, and track their delivery steps on their orders page.
 - **Store Administrators (Admins):** An authorized admin user logs into the protected **Admin Dashboard (`/admin`)** to view store statistics, add or edit products, update stock counts, advance order delivery stages, and mark COD payments as paid.
 
 ### Main Features at a Glance
 - 8 eco-friendly categories (`Personal Care`, `Reusable Drinkware`, `Bags & Accessories`, `Sustainable Clothing`, `Indoor Plants`, `Organic Food`, `Recycled Goods`, `Household Products`) with 16 pre-loaded products.
 - Keyword search, category filters, price/Eco Score filters, and sorting on the Shop page.
-- 100-point **Eco Score** badge and 2–4 product **Compare** matrix with *Top Eco Score* and *Best Value* tags.
+- 100-point **Eco Score** badge and 4-pillar sustainability breakdown on every product page.
 - **Hybrid Cart** (works for both guests and logged-in users) + **Cash on Delivery Checkout** (`₹49` delivery below `₹999`, free at `₹999+`). *(Online card/UPI payment gateways are not part of the current version.)*
 - 5-stage **Order Tracking** and role-protected **Admin Dashboard**.
 
@@ -72,7 +71,7 @@ Every full-stack web project uses a team of tools working together. Below is wha
 | **Node.js** | A runtime environment that lets us run JavaScript code directly on a backend server (outside a browser). | Lets us write both frontend and backend in **one language (JavaScript)** and run built-in tests (`node --test`). | Runs the Express backend (`backend/server.js`) on Render and our local laptop. Example: Running `npm start` to turn on the backend API. |
 | **Vite** | A fast modern build tool and local development server for React websites. | Starts in a second during coding and bundles React files into fast static files (`frontend/dist/`) for Vercel. | Configured in `frontend/vite.config.js`. Example: Running `npm run build` before deploying EcoBasket to Vercel. |
 | **Axios** | A library that helps the React frontend send HTTP requests (`GET`, `POST`) to the backend API. | Automatically attaches the user's JWT login token to requests and gives clean JSON responses. | Configured in `frontend/src/services/api.js`. Example: `productAPI.getAll()` fetches all products from Render. |
-| **React Router** | A tool that matches browser URLs (`/shop`, `/cart`, `/admin`) to the right React page component. | Gives multi-page navigation inside a Single Page Application (SPA) without refreshing the browser tab. | Configured in `frontend/src/App.jsx` with 15 routes. Example: Clicking a product card opens `/products/:id` smoothly. |
+| **React Router** | A tool that matches browser URLs (`/shop`, `/cart`, `/admin`) to the right React page component. | Gives multi-page navigation inside a Single Page Application (SPA) without refreshing the browser tab. | Configured in `frontend/src/App.jsx` with 14 routes. Example: Clicking a product card opens `/products/:id` smoothly. |
 | **Mongoose** | A translator library between Node.js and MongoDB that checks rules (schemas) before saving data. | Prevents invalid data (like negative prices or missing emails) and runs automatic helpers before saving. | Defined in `backend/models/` (`User.js`, `Product.js`, `Order.js`). Example: Automatically computing `ecoScore` before saving a product. |
 | **JWT (`jsonwebtoken`)** | Creates a signed digital login pass (token) that proves who the user is on future requests. | Keeps login stateless — the backend checks the token signature without storing sessions in server memory. | Used in `authController.js` & `authMiddleware.js`. Example: Allowing a logged-in user to view `/orders`. |
 | **bcryptjs** | A security library that scrambles (hashes) passwords into unreadable text before saving them. | Even if someone opens the database, nobody can read the customer's real password. | Used in `backend/models/User.js`. Example: Checking password during login with `bcrypt.compare()`. |
@@ -139,7 +138,7 @@ EcoBasket is cleanly divided into two main folders inside `EcoBasket-main/`:
 | **`frontend/src/`** | The main source code folder holding all React screens, logic, styles, and helper files. | `src/main.jsx` starts React, and `src/App.jsx` connects every URL path (like `/shop` or `/cart`) to its screen. |
 | **`frontend/src/components/`** | Small, reusable UI pieces used across multiple pages so we do not repeat code. | `ProductCard.jsx` draws one product box (image, Eco Score badge, `₹` price, Add button) reused on Home and Shop pages. `Navbar.jsx` and `ProtectedRoute.jsx` also live here. |
 | **`frontend/src/pages/`** | Complete web screens that appear when a user visits a URL route. | `ShopPage.jsx` shows search & filters (`/shop`), `CheckoutPage.jsx` handles address & COD checkout (`/checkout`), and `AdminDashboardPage.jsx` runs `/admin`. |
-| **`frontend/src/context/`** | Shared global "memory boxes" accessible from anywhere in the app without passing props down step by step. | `AuthContext.jsx` remembers who is logged in; `CartContext.jsx` manages guest and user carts; `CompareContext.jsx` tracks up to 4 compared items; `ToastContext.jsx` shows popup alerts. |
+| **`frontend/src/context/`** | Shared global "memory boxes" accessible from anywhere in the app without passing props down step by step. | `AuthContext.jsx` remembers who is logged in; `CartContext.jsx` manages guest and user carts; `ToastContext.jsx` shows popup alerts. |
 | **`frontend/src/services/api.js`** | Our single central "messenger" file where Axios is set up to talk to the backend API. | Instead of typing full backend URLs everywhere, pages call `productAPI.getAll()` or `orderAPI.create(data)`, and `api.js` automatically attaches the user's JWT token. |
 
 ### 5.2 Important Backend Folders & Files (`backend/`)
@@ -165,7 +164,7 @@ EcoBasket is cleanly divided into two main folders inside `EcoBasket-main/`:
 
 ### Components vs. Pages
 - **Components (`components/`):** Small building blocks reused in many places. Examples: `Navbar.jsx` (top bar), `Footer.jsx` (bottom links), `SafeImage.jsx` (replaces broken images with `/images/cotton-tote.jpg`), and `ProductCard.jsx`.
-- **Pages (`pages/`):** Full screens mapped to browser links in `App.jsx` via **React Router** (`<Routes>`). Examples: `HomePage.jsx` (`/`), `ProductDetailsPage.jsx` (`/products/:id`), `ComparePage.jsx` (`/compare`), `CartPage.jsx` (`/cart`), `OrdersPage.jsx` (`/orders`), and `AdminDashboardPage.jsx` (`/admin`).
+- **Pages (`pages/`):** Full screens mapped to browser links in `App.jsx` via **React Router** (`<Routes>`). Examples: `HomePage.jsx` (`/`), `ProductDetailsPage.jsx` (`/products/:id`), `CartPage.jsx` (`/cart`), `OrdersPage.jsx` (`/orders`), and `AdminDashboardPage.jsx` (`/admin`).
 
 ### Props and State (Two Essential React Concepts)
 - **Props (Properties):** Read-only data passed **from a parent component down to a child component** (like giving arguments to a function).  
@@ -179,8 +178,7 @@ Normally, passing data through 5 components by props is messy. **Context API** p
 2. **`CartContext`:** Placed *inside* `AuthContext` in `App.jsx` so it always knows if a user is logged in (`isAuthenticated`).
    - **If Guest:** Reads and saves items locally in `localStorage` (`ecobasket_guest_cart`).
    - **If Logged In:** Sends and loads cart items directly from MongoDB using `/api/cart`. When a guest logs in, `CartContext` merges their local items into their MongoDB cart and deletes the guest copy.
-3. **`CompareContext`:** Remembers up to 4 selected product IDs in `localStorage` (`ecobasket_compare_ids`).
-4. **`ToastContext`:** Shows floating green success or red error messages for 3.2 seconds (e.g., *"Added to cart!"*).
+3. **`ToastContext`:** Shows floating green success or red error messages for 3.2 seconds (e.g., *"Added to cart!"*).
 
 ### How the Frontend Talks to the Backend
 Every frontend page avoids writing raw `fetch()` URLs. Instead, all API calls live in **`frontend/src/services/api.js`** using **Axios**. Axios uses a single `API_BASE_URL` (pointing to Render in production, or `http://localhost:5000/api` locally) and runs a **request interceptor** that automatically reads `ecobasket_token` from `localStorage` and attaches `Authorization: Bearer <token>` on every API request.
@@ -263,7 +261,7 @@ Using **Mongoose** (`backend/models/`), EcoBasket manages 3 core collections in 
 - Existing users log in on `/login` (`POST /api/auth/login`). `loginUser` compares the typed password against the hashed password using `user.matchPassword()`. Both wrong email and wrong password return the exact same `"Invalid email or password."` error so attackers cannot guess which emails have accounts.
 
 ### 2. Product Browsing, Search & Filtering
-- **Homepage (`/`)**: Loads Featured Products, Top Eco Score picks, and live category counts at the same time (`Promise.all`), plus a 3-slide banner carousel.
+- **Homepage (`/`)**: Loads Featured Products and live category counts at the same time (`Promise.all`), plus a 3-slide banner carousel.
 - **Shop Page (`/shop`)**: Syncs search and category filters right into the web URL (e.g., `/shop?category=Indoor+Plants`) so refreshing or sharing links works. To keep the server fast, `ShopPage.jsx` waits **200 milliseconds** after the user finishes typing (debouncing) before querying `GET /api/products`. Users can also filter by INR price, minimum Eco Score, in-stock items, and 6 sort options.
 
 ### 3. Shopping Cart (Guest Cart vs. Logged-In Cart)
@@ -278,16 +276,12 @@ Using **Mongoose** (`backend/models/`), EcoBasket manages 3 core collections in 
   - **Lifecycle & Production (`0–20`)**: Biodegradable, repairable, or recyclable at end of life.
 - `getEcoGrade()` assigns friendly badges: **`A+ (Exemplary)`** (`>= 85`), **`A (High Impact)`** (`70–84`), **`B (Good)`** (`55–69`), or **`C (Standard)`** (`< 55`). *During viva, clearly state this is an educational project scoring rubric built by us, not an external government certification.*
 
-### 5. Side-by-Side Product Comparison (`/compare`)
-- Shoppers click the scale icon on any 2 to 4 products (`CompareContext` saves IDs in `localStorage`).
-- Opening `/compare` sends those IDs to `GET /api/products/compare?ids=...`. The backend preserves the exact order selected and highlights the **Top Eco Score** and **Best Value** (lowest price) items inside a clean side-by-side matrix.
-
-### 6. Checkout, Cash on Delivery (COD) & Order Tracking
+### 5. Checkout, Cash on Delivery (COD) & Order Tracking
 - Opening `/checkout` requires login (`ProtectedRoute`). The customer fills in delivery details and places a **Cash on Delivery (COD)** order. *(EcoBasket deliberately supports COD only; online UPI/card gateways are not implemented.)*
 - When `orderController.createOrder` runs on the backend, it **ignores client totals**, looks up live product prices and stock from MongoDB, applies free shipping at `₹999+` (or `₹49` below `₹999`), saves the `Order` (`ECO-YYYY-XXXXXX`), subtracts purchased quantities from product stock (`$inc`), and clears the user's cart.
 - Customers open `/orders` or `/orders/:id` to view a **5-step visual progress bar** (`Placed → Confirmed → Processing → Shipped → Delivered`) along with date-stamped history notes.
 
-### 7. Admin Dashboard (`/admin`)
+### 6. Admin Dashboard (`/admin`)
 - Only users with `role: 'admin'` can open `/admin` or call `/api/admin/*` and write routes. The Admin Dashboard provides 3 tabs: **Overview** (counts, total order value, low-stock alerts `<= 10`, recent orders via `GET /api/admin/stats`), **Products** (add/edit/delete products and `+1/-1` quick stock adjustment), and **Orders** (filter orders, update delivery stages, and separately mark COD cash collection from `Pending` to `Paid`).
 
 ---
@@ -390,7 +384,7 @@ During Vercel's build step, Vercel injects an environment variable called **`VIT
    - `backend/tests/seed.test.js` (**1 test**): Uses safe mocks to verify our database seeder (`seedData.js`) never wipes existing store data (`deleteMany`) and skips duplicate products/users if run twice.
 2. **Frontend Build & Code Quality Checks:**
    - `npm run build` (`vite build`) confirms zero syntax or bundling errors when producing the Vercel bundle.
-   - `npm run lint` (`oxlint`) scans 30 frontend source files to verify clean React Hook rules with 0 errors.
+   - `npm run lint` (`oxlint`) scans 28 frontend source files to verify clean React Hook rules with 0 errors.
 
 ---
 
@@ -399,13 +393,13 @@ During Vercel's build step, Vercel injects an environment variable called **`VIT
 ### 1. Project Introduction (5 Questions)
 
 **Q1. What is EcoBasket in one simple sentence?**  
-EcoBasket is a MERN-stack e-commerce web application (*"Shop Eco-Friendly. Live Sustainably."*) where Indian shoppers can browse, compare, and buy eco-friendly everyday products using transparent 100-point Eco Scores and Cash on Delivery (COD).
+EcoBasket is a MERN-stack e-commerce web application (*"Shop Eco-Friendly. Live Sustainably."*) where Indian shoppers can browse and buy eco-friendly everyday products using transparent 100-point Eco Scores and Cash on Delivery (COD).
 
 **Q2. What problem does EcoBasket solve for shoppers?**  
-Many shopping sites show vague "green" labels without proof and make comparing products hard. EcoBasket solves this with a clear 4-pillar Eco Score out of 100, a side-by-side 2–4 product comparison table, and a hybrid cart that works both before and after login.
+Many shopping sites show vague "green" labels without proof and make shoppers lose their cart when they are not signed in. EcoBasket solves this with a clear 4-pillar Eco Score out of 100 on every item and a hybrid cart that saves items both before and after login.
 
 **Q3. Who are the different types of users in EcoBasket?**  
-There are three users: **Guest visitors** (who browse, compare, and use a browser cart), **Registered Customers** (who keep persistent carts, place COD orders, and track deliveries), and **Admins** (who manage products, inventory stock, and orders from `/admin`).
+There are three users: **Guest visitors** (who browse, filter products, and use a browser cart), **Registered Customers** (who keep persistent carts, place COD orders, and track deliveries), and **Admins** (who manage products, inventory stock, and orders from `/admin`).
 
 **Q4. Does EcoBasket support UPI or Credit Card online payments?**  
 No. EcoBasket currently supports **Cash on Delivery (COD)** only, which is enforced on both the Checkout page and the backend `createOrder` controller. Adding a payment gateway like Razorpay or Stripe is a good future improvement.
@@ -436,7 +430,7 @@ Storing plain passwords is very dangerous if data leaks. `bcryptjs` is pure Java
 ### 3. Frontend (6 Questions)
 
 **Q12. How does your React frontend start when someone opens the website?**  
-`frontend/index.html` loads `src/main.jsx`, which puts `<App />` inside `<div id="root">`. Then `App.jsx` sets up `BrowserRouter`, 4 shared Context providers, the `<Navbar />`, 15 page routes, and `<Footer />`.
+`frontend/index.html` loads `src/main.jsx`, which puts `<App />` inside `<div id="root">`. Then `App.jsx` sets up `BrowserRouter`, 3 shared Context providers, the `<Navbar />`, 14 page routes, and `<Footer />`.
 
 **Q13. What is the difference between a Component and a Page in your project?**  
 A **Component** (like `ProductCard.jsx` or `Navbar.jsx`) is a small reusable piece used on many screens. A **Page** (like `ShopPage.jsx` or `CartPage.jsx`) is a complete screen opened by a URL route like `/shop` or `/cart`.
@@ -467,7 +461,7 @@ A **Route** directs the URL (`cartRoutes.js`), **Middleware** acts as a guard ch
 **Q21. What happens on the backend when a logged-in customer clicks "Add to Cart"?**  
 Axios sends `POST /api/cart` with `productId`, `quantity`, and the JWT header. `protect` verifies who the user is, then `cartController.addToCart` checks if the product is in stock, makes sure the new quantity does not exceed stock, saves `user.cart`, and returns the updated cart JSON.
 
-**Q22. Why must `/categories` and `/compare` come BEFORE `/:id` inside `productRoutes.js`?**  
+**Q22. Why must `/categories` and `/eco-rubric` come BEFORE `/:id` inside `productRoutes.js`?**  
 Express matches routes from top to bottom. If `/:id` came first, asking for `/api/products/categories` would make Express think `"categories"` is a MongoDB product ID, causing a `CastError`.
 
 **Q23. How does `errorMiddleware.js` handle mistakes cleanly?**  
@@ -504,8 +498,8 @@ Guests have their cart stored in browser `localStorage` (`ecobasket_guest_cart`)
 **Q32. Why do you calculate shipping and order totals on the backend instead of trusting the frontend?**  
 Someone could alter browser JavaScript values in DevTools to send `totalAmount: ₹1`. Recalculating prices and shipping (`>= ₹999 ? ₹0 : ₹49`) from MongoDB on the server stops price tampering completely.
 
-**Q33. How does the Product Comparison feature work?**  
-Users pick 2 to 4 items via `CompareContext`. On `/compare`, the frontend asks `GET /api/products/compare?ids=...`. The backend returns the items in exact selected order along with automatic **Top Eco Score** and **Best Value** highlights.
+**Q33. How does order tracking work after a customer places an order?**  
+`Order.js` stores a 5-step `status` (`Placed`, `Confirmed`, `Processing`, `Shipped`, `Delivered`) plus a timestamped `statusHistory` array. Opening `/orders/:id` draws a visual progress bar showing every completed step and delivery note.
 
 **Q34. What can an Admin do in `/admin` that a customer cannot?**  
 On the 3-tab Admin Dashboard, admins see store analytics & low-stock (`<= 10`) alerts (`GET /api/admin/stats`), create/edit/delete products, adjust stock (`+1/-1`), update 5-step order status, and separately mark COD payment status from `Pending` to `Paid`.
@@ -567,16 +561,16 @@ Running `npm test` in `backend/` executes 4 `node --test` checks (`deployment.te
 
 ### 2. Tech Stack & Core Folder Cheat Sheet
 - **Stack Summary:** **MongoDB Atlas** (Cloud DB) + **Express.js & Node.js** (Backend REST API) + **React.js, Vite & React Router** (Frontend SPA) + **Axios, Mongoose, JWT & bcryptjs** (HTTP, Schema, Security).
-- `frontend/src/pages/` & `components/` & `context/` → All web screens, reusable tiles (`ProductCard`, `Navbar`, `ProtectedRoute`), and shared state (`Auth`, `Cart`, `Compare`, `Toast`).
+- `frontend/src/pages/` & `components/` & `context/` → All web screens, reusable tiles (`ProductCard`, `Navbar`, `ProtectedRoute`), and shared state (`Auth`, `Cart`, `Toast`).
 - `frontend/src/services/api.js` → Axios setup attaching `VITE_API_URL` and the `Authorization: Bearer` JWT header.
 - `backend/server.js` & `config/db.js` → Starts Express, enables CORS (`CLIENT_URL`), handles errors, and connects MongoDB Atlas.
 - `backend/routes/`, `controllers/`, `models/`, `middleware/` → Maps API URLs, runs stock/COD logic, enforces Mongoose schemas, and checks JWT/admin rules.
 
 ### 3. Main Features Checklist
 - **8 Categories / 16 Products** with Search, Filters, Sort & `₹` INR Pricing (`₹999+` Free Shipping, else `₹49`).
-- **100-Point 4-Pillar Eco Score** (educational rubric: `Material 30 + Reusability 30 + Packaging 20 + Lifecycle 20`) + **2–4 Product Compare**.
+- **100-Point 4-Pillar Eco Score** (educational rubric: `Material 30 + Reusability 30 + Packaging 20 + Lifecycle 20`).
 - **Hybrid Cart** (`localStorage` for guests → auto-merges into MongoDB `User.cart` on login) + **Cash on Delivery Checkout**.
 - **5-Step Order Tracking** and a **3-Tab Admin Dashboard**.
 
 > ### 1-Minute Spoken Viva Pitch (Read This Aloud!)
-> *"Good morning Sir/Ma'am. My project is **EcoBasket – Sustainable E-Commerce Platform**, built using the **MERN stack**: MongoDB Atlas, Express.js, React.js, and Node.js. It solves two everyday shopping problems: unclear 'green' claims and difficulty comparing eco-friendly products. Every product in EcoBasket is evaluated using our project's **100-point 4-pillar Eco Score**—covering Material, Reusability, Packaging, and Lifecycle—and customers can compare up to 4 products side by side. On the frontend, built with React and Vite, we use Context API for authentication, a hybrid guest-to-database shopping cart, and comparison state, communicating with the backend through Axios in `services/api.js`. On the backend, Express routes pass requests through JWT and admin security middleware into controllers that validate stock and compute Cash on Delivery totals on the server before saving into three MongoDB collections: Users, Products, and Orders. The live project is deployed on Vercel for the frontend, Render for the backend, and MongoDB Atlas for the database. Thank you!"*
+> *"Good morning Sir/Ma'am. My project is **EcoBasket – Sustainable E-Commerce Platform**, built using the **MERN stack**: MongoDB Atlas, Express.js, React.js, and Node.js. It solves a key everyday shopping problem: unclear 'green' product claims. Every product in EcoBasket is evaluated using our project's **100-point 4-pillar Eco Score**—covering Material, Reusability, Packaging, and Lifecycle—displayed cleanly on product cards and details pages. On the frontend, built with React and Vite, we use Context API for authentication, a hybrid guest-to-database shopping cart, and toast notifications, communicating with the backend through Axios in `services/api.js`. On the backend, Express routes pass requests through JWT and admin security middleware into controllers that validate stock and compute Cash on Delivery totals on the server before saving into three MongoDB collections: Users, Products, and Orders. The live project is deployed on Vercel for the frontend, Render for the backend, and MongoDB Atlas for the database. Thank you!"*

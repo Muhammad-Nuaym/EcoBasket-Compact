@@ -1,15 +1,14 @@
 # EcoBasket — Sustainable E-Commerce Platform (MERN Stack)
 
-EcoBasket is a full-stack sustainable online shopping platform built with **MongoDB, Express.js, React.js, and Node.js (MERN)**. It enables customers to browse environmentally conscious products, compare items using a transparent 100-point **Eco Score** rubric, manage a persistent shopping cart, place Cash on Delivery orders, track order statuses, and administer products and orders through a role-protected Admin Dashboard.
+EcoBasket is a full-stack sustainable online shopping platform built with **MongoDB, Express.js, React.js, and Node.js (MERN)**. It enables customers to browse environmentally conscious products, evaluate items using a transparent 100-point **Eco Score** rubric, manage a persistent shopping cart, place Cash on Delivery orders, track order statuses, and administer products and orders through a role-protected Admin Dashboard.
 
 ---
 
 ## 1. Key Features
 
 ### Customer Experience
-- **Editorial Homepage**: Hero section, Shop by Category grid (8 sustainable categories), Featured Products with ratings & eco badges, Sustainability Commitments, and Green Product Comparison promo.
+- **Editorial Homepage**: Hero section, Shop by Category grid (8 sustainable categories), Featured Products with ratings & eco badges, and Sustainability Commitments.
 - **Product Catalogue & Search**: Displays products from MongoDB with keyword search, category filtering, price range filtering, minimum Eco Score filtering, in-stock filter, sorting, and individual product details pages.
-- **Green Product Comparison**: Side-by-side comparison table for 2–4 products showing Price, Primary Material, Reusability, Packaging Type, Sustainability Characteristics, and a 4-pillar Eco Score breakdown.
 - **JWT Authentication**: Customer registration, login, bcryptjs password hashing, protected customer routes, and logout.
 - **Shopping Cart**: Add/remove items, adjust quantities, automatic subtotal/shipping calculation, and database persistence for signed-in customers (with automatic guest-cart merge on login).
 - **Checkout & Order Tracking**: Shipping address validation, Cash on Delivery (COD), unique Order ID generation (`ECO-YYYY-XXXXXX`), order confirmation, previous orders list, and order status tracking (`Placed` → `Confirmed` → `Processing` → `Shipped` → `Delivered`).
@@ -63,7 +62,7 @@ EcoBasket/
 │   │   ├── authController.js       # Register, login, profile
 │   │   ├── cartController.js       # Persistent cart CRUD
 │   │   ├── orderController.js      # Checkout, order tracking, admin stats
-│   │   └── productController.js    # Catalogue, search, compare, admin CRUD
+│   │   └── productController.js    # Catalogue, search, admin CRUD
 │   ├── middleware/
 │   │   ├── authMiddleware.js       # JWT protect & adminOnly guards
 │   │   └── errorMiddleware.js      # 404 & centralized error handler
@@ -88,8 +87,8 @@ EcoBasket/
 │   ├── public/images/              # Local product & hero photographs (.jpg)
 │   ├── src/
 │   │   ├── components/             # Navbar, Footer, ProductCard, ProtectedRoute
-│   │   ├── context/                # AuthContext, CartContext, CompareContext
-│   │   ├── pages/                  # Home, Shop, ProductDetails, Cart, Checkout, Orders, Compare, Admin
+│   │   ├── context/                # AuthContext, CartContext, ToastContext
+│   │   ├── pages/                  # Home, Shop, ProductDetails, Cart, Checkout, Orders, Admin
 │   │   ├── services/api.js         # Axios instance & endpoint helpers
 │   │   ├── App.jsx
 │   │   ├── index.css               # Forest Green, Sage & Warm Cream design system
@@ -108,7 +107,7 @@ EcoBasket/
 - `frontend/src/App.jsx` defines page URLs and wraps pages in the shared context providers.
 - `frontend/src/pages/` contains the screens users visit.
 - `frontend/src/components/` contains reusable UI such as the navigation bar and product cards.
-- `frontend/src/context/` shares login, cart, comparison, and toast state across pages.
+- `frontend/src/context/` shares login, cart, and toast state across pages.
 - `frontend/src/services/api.js` sends HTTP requests to the Express backend and attaches the saved JWT.
 
 ### Backend request flow
@@ -170,10 +169,9 @@ Base URL: `http://localhost:5000/api`
 - `POST /api/auth/login` — Login & receive JWT token (`{ email, password }`)
 - `GET /api/auth/profile` — Get current user profile (**Auth Required**: `Authorization: Bearer <token>`)
 
-### Products & Comparison (`/api/products`)
+### Products (`/api/products`)
 - `GET /api/products` — List products (supports `?search=`, `?category=`, `?minPrice=`, `?maxPrice=`, `?minEcoScore=`, `?featured=true`, `?inStock=true`, `?sort=price_asc|price_desc|eco_desc|rating_desc|name_asc`)
 - `GET /api/products/categories` — List all 8 categories with product counts
-- `GET /api/products/compare?ids=id1,id2` — Compare 2–4 products with Eco Score highlights & rubric
 - `GET /api/products/eco-rubric` — View documented 100-point Eco Score rubric
 - `GET /api/products/:id` — Get single product details
 - `POST /api/products` — Create product (**Admin Required**)
@@ -200,5 +198,5 @@ Base URL: `http://localhost:5000/api`
 ## 8. Verification & Testing Instructions
 
 1. **Seed verification**: Run `npm run seed` in `backend/` to verify MongoDB connectivity and populate 16 products, 2 demo accounts, and 2 historical orders.
-2. **Backend API check**: Start `npm start` in `backend/` and test `GET http://localhost:5000/api/health`, auth endpoints, product filters, `/api/products/compare`, cart CRUD, COD checkout, and admin status updates using Postman or `curl`.
-3. **Frontend build & UI check**: Run `npm run build` and `npm run dev` in `frontend/`, then walk through Homepage -> Shop -> Compare -> Register/Login -> Cart -> COD Checkout -> My Orders -> Admin Dashboard.
+2. **Backend API check**: Start `npm start` in `backend/` and test `GET http://localhost:5000/api/health`, auth endpoints, product filters, cart CRUD, COD checkout, and admin status updates using Postman or `curl`.
+3. **Frontend build & UI check**: Run `npm run build` and `npm run dev` in `frontend/`, then walk through Homepage -> Shop -> Register/Login -> Cart -> COD Checkout -> My Orders -> Admin Dashboard.

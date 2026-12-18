@@ -7,12 +7,12 @@
  * 3. Packaging Impact (0 - 20 pts): Plastic-free, minimal, recycled, or home-compostable packaging.
  * 4. Lifecycle & Production (0 - 20 pts): Low-water usage, biodegradability, and repairability/end-of-life.
  *
- * Note: Scores are self-assessed product attributes for educational comparison and do not
+ * Note: Scores are self-assessed product attributes for educational clarity and do not
  * represent third-party legal certifications.
  */
 
-// Official rubric metadata returned by GET /api/products/eco-rubric and /api/products/compare
-// so AboutPage and ComparePage always display the exact rules used by the backend.
+// Official rubric metadata returned by GET /api/products/eco-rubric
+// so AboutPage always displays the exact rules used by the backend.
 const ECO_SCORE_RUBRIC = [
   {
     key: 'materialScore',
@@ -76,7 +76,7 @@ const calculateEcoScore = ({
 
 /**
  * Converts a numeric 0–100 Eco Score into a readable grade badge
- * displayed on ProductDetailsPage and ComparePage.
+ * displayed on ProductDetailsPage.
  */
 const getEcoGrade = (score) => {
   if (score >= 85) return 'A+ (Exemplary)';

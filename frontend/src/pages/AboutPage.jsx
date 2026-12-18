@@ -1,7 +1,7 @@
 // Import React hooks to load the live Eco Score rubric from the backend API.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, Scale, PackageCheck, ArrowRight } from 'lucide-react';
+import { Award, Truck, PackageCheck, ArrowRight } from 'lucide-react';
 import { productAPI } from '../services/api';
 import { BotanicalSprig } from '../components/SectionDecor';
 
@@ -32,7 +32,7 @@ const AboutPage = () => {
             <h1 className="page-band-title">Making Sustainable Shopping Transparent</h1>
             <p className="page-band-subtitle">
               EcoBasket replaces vague eco-marketing claims with an open 100-point Eco Score rubric,
-              plastic-free shipping commitments, and side-by-side product comparisons.
+              plastic-free shipping commitments, and simple Cash on Delivery ordering.
             </p>
           </div>
           <Link to="/shop" className="btn btn-primary btn-pill">
@@ -60,14 +60,14 @@ const AboutPage = () => {
 
             <div className="card" style={{ padding: '1.75rem' }}>
               <div className="why-icon-circle" style={{ marginBottom: '1rem' }}>
-                <Scale size={20} />
+                <Truck size={20} />
               </div>
               <h2 style={{ fontSize: '1.18rem', marginBottom: '0.5rem', color: 'var(--color-deep-green)' }}>
-                Side-by-Side Comparison
+                Cash on Delivery & Tracking
               </h2>
               <p style={{ fontSize: '0.92rem', color: 'var(--color-charcoal-soft)' }}>
-                Compare up to 4 products simultaneously to evaluate trade-offs in price, longevity,
-                packaging, and sustainability characteristics.
+                Place orders cleanly with Cash on Delivery and track every delivery stage from
+                pending confirmation through dispatch and delivery.
               </p>
             </div>
 

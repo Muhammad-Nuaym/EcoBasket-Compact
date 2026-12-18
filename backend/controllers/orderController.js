@@ -372,36 +372,25 @@ const updateOrderPaymentStatus = async (req, res, next) => {
  */
 const getAdminStats = async (req, res, next) => {
   try {
-    // Run all 7 independent database operations in parallel using Promise.all()
-    // instead of awaiting them one after another, keeping dashboard load time fast.
+    // Run independent database queries in parallel for fast dashboard loading.
     const [
       totalProducts,
       totalUsers,
       totalOrders,
       lowStockProducts,
-      orderStatusAgg,
-      revenueAgg,
+      allOrders,
       recentOrders,
     ] = await Promise.all([
-      // Total count of products in the catalogue.
       Product.countDocuments(),
-      // Total count of registered user accounts.
       User.countDocuments(),
-      // Total count of orders placed.
       Order.countDocuments(),
       // Up to 8 products whose stock is 10 or less, sorted lowest stock first.
       Product.find({ stock: { $lte: 10 } })
         .select('name category stock price')
         .sort({ stock: 1 })
         .limit(8),
-      // Group orders by status to count how many orders are in each stage.
-      Order.aggregate([
-        { $group: { _id: '$status', count: { $sum: 1 } } },
-      ]),
-      // Sum totalAmount across all orders in MongoDB.
-      Order.aggregate([
-        { $group: { _id: null, totalRevenue: { $sum: '$totalAmount' } } },
-      ]),
+      // Read order status and totalAmount to compute dashboard totals in plain JavaScript.
+      Order.find().select('status totalAmount'),
       // Load the 5 most recent orders with customer names for the dashboard snapshot table.
       Order.find()
         .populate('user', 'name email')
@@ -409,7 +398,7 @@ const getAdminStats = async (req, res, next) => {
         .limit(5),
     ]);
 
-    // Initialize every order status to 0 so the UI always displays all 5 stages even if a count is zero.
+    // Initialize every order status to 0 so all 5 stages always appear cleanly in the UI.
     const statusCounts = {
       Placed: 0,
       Confirmed: 0,
@@ -418,16 +407,15 @@ const getAdminStats = async (req, res, next) => {
       Delivered: 0,
     };
 
-    // Fill in counts returned by the MongoDB aggregation pipeline.
-    orderStatusAgg.forEach((entry) => {
-      if (statusCounts[entry._id] !== undefined) {
-        statusCounts[entry._id] = entry.count;
+    let revenueSum = 0;
+    for (const order of allOrders) {
+      if (statusCounts[order.status] !== undefined) {
+        statusCounts[order.status] += 1;
       }
-    });
+      revenueSum += order.totalAmount || 0;
+    }
 
-    // Extract summed order value (or 0 when there are no orders yet).
-    const totalRevenue =
-      revenueAgg.length > 0 ? Number(revenueAgg[0].totalRevenue.toFixed(2)) : 0;
+    const totalRevenue = Number(revenueSum.toFixed(2));
 
     return res.status(200).json({
       success: true,

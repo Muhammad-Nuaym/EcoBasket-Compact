@@ -109,7 +109,7 @@ const LoginPage = () => {
                 <span className="auth-feature-icon" aria-hidden="true">
                   <Leaf size={16} />
                 </span>
-                <span>Compare sustainable products side-by-side</span>
+                <span>Save items in a persistent shopping cart</span>
               </div>
               <div className="auth-feature-item">
                 <span className="auth-feature-icon" aria-hidden="true">

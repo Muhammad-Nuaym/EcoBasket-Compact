@@ -38,7 +38,6 @@
   --surface-categories: var(--color-light-sage);
   --surface-products: var(--color-white);
   --surface-why: var(--color-pale-green);
-  --surface-compare: var(--color-soft-beige);
   --surface-living: var(--color-light-sage);
   --surface-footer: var(--color-cream);
 
@@ -1051,12 +1050,6 @@ button, input, select, textarea {
   border-bottom: 1px solid #D5E3D0;
 }
 
-.section-band-beige {
-  background-color: var(--surface-compare);
-  border-top: 1px solid var(--color-beige-border);
-  border-bottom: 1px solid var(--color-beige-border);
-}
-
 /* ===========================
    Shop by Category (Reference Photographic Cards)
    =========================== */
@@ -1212,32 +1205,6 @@ button, input, select, textarea {
   font-size: 0.74rem;
   font-weight: 700;
   box-shadow: 0 4px 10px rgba(18, 59, 41, 0.18);
-}
-
-.product-compare-circle {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid rgba(224, 227, 216, 0.95);
-  background-color: rgba(255, 255, 255, 0.96);
-  color: var(--color-charcoal);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: var(--shadow-xs);
-  transition: all var(--transition-fast);
-}
-
-.product-compare-circle:hover,
-.product-compare-circle.active {
-  background-color: var(--color-forest);
-  color: var(--color-white);
-  border-color: var(--color-forest);
-  transform: scale(1.06);
 }
 
 .product-body {
@@ -1402,114 +1369,6 @@ button, input, select, textarea {
   align-items: center;
   justify-content: center;
   margin-bottom: 0.25rem;
-}
-
-/* ===========================
-   Green Product Comparison Spotlight (Soft Beige #F1EBDD)
-   =========================== */
-.compare-spotlight-grid {
-  display: grid;
-  grid-template-columns: 0.82fr 1.38fr;
-  gap: 2.35rem;
-  align-items: center;
-}
-
-.compare-matrix-card {
-  background-color: var(--color-white);
-  border: 1px solid var(--color-beige-border);
-  border-radius: var(--radius-lg);
-  padding: 1.35rem 1.25rem;
-  box-shadow: var(--shadow-md);
-}
-
-.compare-ref-columns {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0;
-}
-
-.compare-ref-col {
-  position: relative;
-  padding: 0.5rem 0.95rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  border-right: 1px solid var(--color-border);
-}
-
-.compare-ref-col:last-child {
-  border-right: none;
-}
-
-.compare-vs-badge {
-  position: absolute;
-  right: -13px;
-  top: 46%;
-  z-index: 3;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background-color: var(--color-deep-green);
-  color: var(--color-white);
-  font-size: 0.65rem;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-xs);
-}
-
-.compare-ref-thumb {
-  width: 84px;
-  height: 70px;
-  border-radius: var(--radius-sm);
-  object-fit: cover;
-  margin-bottom: 0.65rem;
-  background-color: var(--color-cream);
-}
-
-.compare-ref-score-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.32rem;
-  padding: 0.24rem 0.72rem;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-light-sage);
-  color: var(--color-deep-green);
-  font-size: 0.82rem;
-  font-weight: 800;
-  margin: 0.4rem 0 0.7rem;
-}
-
-.compare-ref-attrs {
-  list-style: none;
-  width: 100%;
-  display: grid;
-  gap: 0.35rem;
-  text-align: left;
-  font-size: 0.78rem;
-  color: var(--color-charcoal-soft);
-}
-
-.compare-ref-attrs li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.38rem;
-}
-
-.compare-mini-bar {
-  height: 7px;
-  background-color: var(--color-light-sage);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-  margin-top: 0.35rem;
-}
-
-.compare-mini-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--color-forest), #2F7A52);
-  border-radius: var(--radius-pill);
 }
 
 /* ===========================
@@ -1930,47 +1789,14 @@ button, input, select, textarea {
 }
 
 /* ===========================
-   Comparison & Admin Tables
+   Admin Data Table
    =========================== */
-.compare-table-wrap,
 .data-table-wrap {
   overflow-x: auto;
   background-color: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-xs);
-}
-
-.compare-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 700px;
-}
-
-.compare-table th,
-.compare-table td {
-  padding: 1rem 1.15rem;
-  border-bottom: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
-  text-align: left;
-  vertical-align: top;
-}
-
-.compare-table th:last-child,
-.compare-table td:last-child {
-  border-right: none;
-}
-
-.compare-table tr:last-child td {
-  border-bottom: none;
-}
-
-.compare-attr-col {
-  width: 215px;
-  background-color: var(--color-cream);
-  font-weight: 700;
-  font-size: 0.88rem;
-  color: var(--color-deep-green);
 }
 
 .data-table {
@@ -2055,7 +1881,6 @@ button, input, select, textarea {
 
 /* Prevent grid child overflow */
 .why-strip-layout > *,
-.compare-spotlight-grid > *,
 .editorial-living-grid > *,
 .shop-layout > *,
 .auth-split-wrap > *,
@@ -2070,8 +1895,7 @@ button, input, select, textarea {
   .home-products-grid {
     grid-template-columns: repeat(3, 1fr);
   }
-  .why-strip-layout,
-  .compare-spotlight-grid {
+  .why-strip-layout {
     grid-template-columns: 1fr;
   }
   .promo-trio-grid {
@@ -2147,20 +1971,6 @@ button, input, select, textarea {
   }
   .home-products-grid {
     grid-template-columns: repeat(2, 1fr);
-  }
-  .compare-ref-columns {
-    grid-template-columns: 1fr;
-  }
-  .compare-ref-col {
-    border-right: none;
-    border-bottom: 1px solid var(--color-border);
-    padding: 1rem 0.5rem;
-  }
-  .compare-ref-col:last-child {
-    border-bottom: none;
-  }
-  .compare-vs-badge {
-    display: none;
   }
   .editorial-living-grid,
   .checkout-two-col {

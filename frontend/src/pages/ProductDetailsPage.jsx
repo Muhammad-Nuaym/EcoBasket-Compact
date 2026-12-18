@@ -7,8 +7,6 @@ import {
   ArrowLeft,
   Star,
   ShoppingBag,
-  Scale,
-  Check,
   Leaf,
   Package,
   Recycle,
@@ -16,9 +14,8 @@ import {
 } from 'lucide-react';
 // Import productAPI (GET /api/products/:id and GET /api/products?category=...).
 import { productAPI } from '../services/api';
-// Import Cart, Compare, and Toast context hooks.
+// Import Cart and Toast context hooks.
 import { useCart } from '../context/CartContext';
-import { useCompare } from '../context/CompareContext';
 import { useToast } from '../context/ToastContext';
 // Import INR currency helper and reusable UI components.
 import { formatINR } from '../utils/currency';
@@ -35,7 +32,6 @@ const ProductDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  const { isInCompare, toggleCompare } = useCompare();
   const { showToast } = useToast();
 
   // Main product returned by GET /api/products/:id.
@@ -107,7 +103,6 @@ const ProductDetailsPage = () => {
     );
   }
 
-  const inCompare = isInCompare(product._id);
   const hasRealRating =
     typeof product.rating === 'number' &&
     product.rating > 0 &&
@@ -127,18 +122,6 @@ const ProductDetailsPage = () => {
       );
     } finally {
       setAdding(false);
-    }
-  };
-
-  // Add or remove this product from CompareContext (max 4 items).
-  const handleCompareToggle = () => {
-    const res = toggleCompare(product._id);
-    if (res.limitReached) {
-      showToast('error', 'You can compare up to 4 products at a time.');
-    } else if (res.added) {
-      showToast('success', 'Added to Green Product Comparison.');
-    } else {
-      showToast('success', 'Removed from Green Product Comparison.');
     }
   };
 
@@ -329,21 +312,6 @@ const ProductDetailsPage = () => {
                 <ShoppingBag size={18} />
                 {adding ? 'Adding...' : product.stock <= 0 ? 'Out of Stock' : 'Add to Cart'}
               </button>
-
-              <button
-                type="button"
-                className={`btn btn-lg btn-pill ${inCompare ? 'btn-secondary' : 'btn-outline'}`}
-                onClick={handleCompareToggle}
-              >
-                {inCompare ? <Check size={18} /> : <Scale size={18} />}
-                {inCompare ? 'In Comparison' : 'Compare'}
-              </button>
-
-              {inCompare && (
-                <Link to="/compare" className="btn btn-secondary btn-sm btn-pill">
-                  Open Comparison &rarr;
-                </Link>
-              )}
             </div>
 
             <div
