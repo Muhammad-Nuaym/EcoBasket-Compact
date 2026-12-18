@@ -9,14 +9,13 @@ import {
   ChevronRight,
   Leaf,
   Award,
-  Mail,
   PackageCheck,
   Check,
   ShieldCheck,
   ShoppingBag,
 } from 'lucide-react';
-// Import product and newsletter API helpers from frontend/src/services/api.js.
-import { productAPI, newsletterAPI } from '../services/api';
+// Import product API helpers from frontend/src/services/api.js.
+import { productAPI } from '../services/api';
 // Import Context hooks for toast notifications and Green Product Comparison selection.
 import { useToast } from '../context/ToastContext';
 import { useCompare } from '../context/CompareContext';
@@ -25,7 +24,7 @@ import { formatINR } from '../utils/currency';
 // Import reusable UI components.
 import ProductCard from '../components/ProductCard';
 import SafeImage from '../components/SafeImage';
-import { SectionWaveDivider, BotanicalSprig, BotanicalWatermark } from '../components/SectionDecor';
+import { SectionWaveDivider, BotanicalSprig } from '../components/SectionDecor';
 
 // Lookup map matching each of the 8 database categories to a local cover photograph in public/images/.
 const CATEGORY_META = {
@@ -111,8 +110,8 @@ const WHY_CHOOSE_ITEMS = [
 
 /**
  * HomePage component (`/`):
- * Renders the 8 editorial storefront sections, fetches live products/categories from MongoDB,
- * manages the auto-advancing hero carousel, and submits newsletter signups.
+ * Renders the 7 editorial storefront sections, fetches live products/categories from MongoDB,
+ * and manages the auto-advancing hero carousel.
  */
 const HomePage = () => {
   const { showToast } = useToast();
@@ -130,11 +129,6 @@ const HomePage = () => {
   // Active index in HERO_SLIDES and pause flag when hovering/focusing the hero area.
   const [activeSlide, setActiveSlide] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
-
-  // Controlled newsletter email input, response feedback banner, and submit-in-progress flag.
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterMsg, setNewsletterMsg] = useState(null);
-  const [subscribing, setSubscribing] = useState(false);
 
   // Fetch featured products, top Eco Score products, and category counts in parallel on page mount.
   useEffect(() => {
@@ -196,30 +190,6 @@ const HomePage = () => {
       setCompareList(source.slice(0, 3).map((p) => p._id));
     }
     navigate('/compare');
-  };
-
-  // Validate and submit the newsletter email to POST /api/newsletter.
-  const handleNewsletterSubmit = async (e) => {
-    e.preventDefault();
-    setNewsletterMsg(null);
-    if (!newsletterEmail.trim()) {
-      setNewsletterMsg({ type: 'error', text: 'Please enter a valid email address.' });
-      return;
-    }
-
-    setSubscribing(true);
-    try {
-      const res = await newsletterAPI.subscribe(newsletterEmail.trim());
-      setNewsletterMsg({ type: 'success', text: res.data.message });
-      setNewsletterEmail('');
-    } catch (err) {
-      setNewsletterMsg({
-        type: 'error',
-        text: err.response?.data?.message || 'Subscription failed. Please try again.',
-      });
-    } finally {
-      setSubscribing(false);
-    }
   };
 
   // Fallback to slide 0 if activeSlide is ever out of bounds.
@@ -683,77 +653,6 @@ const HomePage = () => {
                   className="promo-banner-bg"
                   loading="eager"
                 />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Join Our Green Community Newsletter Ribbon */}
-      <section className="newsletter-ribbon-wrap">
-        <div className="newsletter-ribbon-inner">
-          <BotanicalWatermark className="eb-watermark-tr eb-watermark-light" />
-          <BotanicalSprig side="left" tone="light" />
-
-          <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-            <div className="newsletter-showcase">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <div
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    borderRadius: '14px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.14)',
-                    border: '1px solid rgba(255, 255, 255, 0.25)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <Mail size={22} color="#FFFFFF" aria-hidden="true" />
-                </div>
-                <div>
-                  <h2 style={{ color: '#FFFFFF', fontSize: 'clamp(1.45rem, 2.4vw, 1.9rem)', marginBottom: '0.25rem' }}>
-                    Join Our Green Community
-                  </h2>
-                  <p style={{ color: '#D6E6D2', fontSize: '0.94rem' }}>
-                    Get eco-tips, sustainable arrivals, and community updates.
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <form className="newsletter-form-pill" onSubmit={handleNewsletterSubmit}>
-                  <input
-                    type="email"
-                    placeholder="Enter your email address"
-                    value={newsletterEmail}
-                    onChange={(e) => setNewsletterEmail(e.target.value)}
-                    aria-label="Newsletter email address"
-                    required
-                  />
-                  <button
-                    type="submit"
-                    className="btn btn-primary btn-pill"
-                    disabled={subscribing}
-                  >
-                    {subscribing ? 'Subscribing...' : 'Subscribe'}
-                  </button>
-                </form>
-
-                {newsletterMsg && (
-                  <p
-                    style={{
-                      marginTop: '0.6rem',
-                      fontSize: '0.86rem',
-                      fontWeight: 600,
-                      color: newsletterMsg.type === 'error' ? '#FECACA' : '#E2F2DF',
-                    }}
-                  >
-                    {newsletterMsg.text}
-                  </p>
-                )}
               </div>
             </div>
           </div>

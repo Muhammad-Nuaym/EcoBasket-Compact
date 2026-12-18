@@ -11,6 +11,5 @@
   - Persistent MongoDB Cart + Guest Cart merge upon login/registration
   - Cash on Delivery (COD) Checkout (`Placed` -> `Confirmed` -> `Processing` -> `Shipped` -> `Delivered`, independent `Pending`/`Paid` payment status)
   - Role-based Admin Portal for products, inventory, order status, and COD cash collection
-  - MongoDB Newsletter subscription
 - **Visual Authority:** Approved design references `frontend/src/design-references/home page layout.png` and `frontend/src/design-references/login page.png`.
 - **Technology Constraints:** Pure JavaScript / JSX (`.js`, `.jsx`) and modular CSS — no TypeScript.

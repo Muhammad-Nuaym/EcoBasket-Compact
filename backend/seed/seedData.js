@@ -4,12 +4,11 @@ const path = require('path');
 const dotenv = require('dotenv');
 // Import Mongoose so we can close the database connection cleanly after CLI seeding finishes.
 const mongoose = require('mongoose');
-// Import our shared MongoDB connection helper and all four database models.
+// Import our shared MongoDB connection helper and all three core database models.
 const connectDB = require('../config/db');
 const User = require('../models/User');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
-const Subscriber = require('../models/Subscriber');
 
 // Load backend/.env only for variables not already set in the environment.
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -433,7 +432,7 @@ const ensureUser = async ({ name, email, password, role }) => {
 };
 
 /**
- * Safely seeds missing demo users, sample products, historical orders, and a subscriber
+ * Safely seeds missing demo users, sample products, and historical orders
  * without deleting or overwriting existing database records (idempotent / safe to re-run).
  * Option `closeConnection`: kept true for CLI (`npm run seed`), set false in automated tests.
  */
@@ -572,20 +571,11 @@ const seedDatabase = async ({ closeConnection = true } = {}) => {
     }
   }
 
-  // Add one sample newsletter subscription only if it is not already present.
-  let subscriberCreated = false;
-  const existingSubscriber = await Subscriber.findOne({ email: 'maya.nair@example.com' });
-  if (!existingSubscriber) {
-    await Subscriber.create({ email: 'maya.nair@example.com' });
-    subscriberCreated = true;
-  }
-
   console.log('Safe seed completed!');
   console.log(`- Products created: ${productsCreated} (total sample catalog: ${seededProducts.length})`);
   console.log(`- Demo Admin (${adminUser.email}): ${adminCreated ? 'created' : 'already exists (preserved)'}`);
   console.log(`- Demo Customer (${customerUser.email}): ${customerCreated ? 'created' : 'already exists (preserved)'}`);
   console.log(`- Sample Orders created: ${ordersCreated}`);
-  console.log(`- Sample Subscriber: ${subscriberCreated ? 'created' : 'already exists (preserved)'}`);
 
   // Close the MongoDB socket when run from CLI so the Node process can exit cleanly.
   if (closeConnection) {
@@ -598,7 +588,6 @@ const seedDatabase = async ({ closeConnection = true } = {}) => {
     adminCreated,
     customerCreated,
     ordersCreated,
-    subscriberCreated,
   };
 };
 

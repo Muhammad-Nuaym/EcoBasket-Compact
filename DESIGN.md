@@ -26,7 +26,6 @@
   7. Green Product Comparison: `#F1EBDD` (Soft Beige)
   8. Sustainable Living: `#EAF1E6` (Light Sage)
   9. Promotional Cards: Forest `#174F32`, Sage `#8EAA88`, Cream `#F8F6EF`
-  10. Newsletter: Layered Sage-to-Forest `#174F32` curved ribbon
-  11. Footer: Warm Cream `#F8F6EF` with subtle Light Sage `#EAF1E6` bottom organic hill wave
+  10. Footer: Warm Cream `#F8F6EF` with subtle Light Sage `#EAF1E6` bottom organic hill wave
 - **Auth Surfaces:**
   - Warm Cream `#F8F6EF` full canvas, subtle left lifestyle backdrop + right botanical leaf accents, centered rounded split card (Deep Forest Green `#123B29` left / White `#FFFFFF` right), curved Light Sage `#EAF1E6` bottom benefits strip.

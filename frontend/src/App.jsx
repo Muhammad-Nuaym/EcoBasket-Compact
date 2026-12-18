@@ -33,10 +33,6 @@ const PRIVACY_SECTIONS = [
     body: 'EcoBasket stores your name, email, hashed password (via bcryptjs), shopping cart, and order details in MongoDB solely to provide storefront, checkout, and order tracking functionality.',
   },
   {
-    heading: 'Newsletter Subscriptions',
-    body: 'Email addresses submitted through the newsletter form are stored in the Subscribers collection and are never shared with external third-party brokers.',
-  },
-  {
     heading: 'Cash on Delivery Notice',
     body: 'EcoBasket supports Cash on Delivery (COD) as its payment method. No online card, UPI, or bank credentials are collected on this storefront.',
   },

@@ -90,7 +90,7 @@ export const BotanicalSprig = ({
 };
 
 /**
- * BotanicalWatermark: large low-opacity outline leaf placed inside dark-green cards (Newsletter, Login, Register).
+ * BotanicalWatermark: large low-opacity outline leaf placed inside dark-green cards (Login, Register).
  */
 export const BotanicalWatermark = ({ className = '' }) => {
   return (

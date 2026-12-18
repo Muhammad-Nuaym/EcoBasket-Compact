@@ -1,12 +1,11 @@
 // Import Node's built-in test runner and strict assertions.
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-// Import Mongoose and all four models so we can temporarily replace their DB methods with in-memory mocks.
+// Import Mongoose and the three core models so we can temporarily replace their DB methods with in-memory mocks.
 const mongoose = require('mongoose');
 const User = require('../models/User');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
-const Subscriber = require('../models/Subscriber');
 // Import seedDatabase() and sampleProducts from backend/seed/seedData.js.
 const { seedDatabase, sampleProducts } = require('../seed/seedData');
 
@@ -17,7 +16,6 @@ describe('Non-destructive seed script', () => {
     const users = new Map();
     const products = new Map();
     const orders = new Map();
-    const subscribers = new Map();
 
     // Save references to the real Mongoose methods so the `finally` block restores them afterward.
     const originals = {
@@ -31,9 +29,6 @@ describe('Non-destructive seed script', () => {
       orderFindOne: Order.findOne,
       orderCreate: Order.create,
       orderDeleteMany: Order.deleteMany,
-      subscriberFindOne: Subscriber.findOne,
-      subscriberCreate: Subscriber.create,
-      subscriberDeleteMany: Subscriber.deleteMany,
     };
 
     const originalMongoUri = process.env.MONGO_URI;
@@ -54,9 +49,8 @@ describe('Non-destructive seed script', () => {
       User.deleteMany = failIfDeleteCalled;
       Product.deleteMany = failIfDeleteCalled;
       Order.deleteMany = failIfDeleteCalled;
-      Subscriber.deleteMany = failIfDeleteCalled;
 
-      // Mock findOne and create for User, Product, Order, and Subscriber using the in-memory Maps.
+      // Mock findOne and create for User, Product, and Order using the in-memory Maps.
       User.findOne = async ({ email }) => users.get(email) || null;
       User.create = async (doc) => {
         const record = { _id: `user-${users.size + 1}`, ...doc };
@@ -78,20 +72,12 @@ describe('Non-destructive seed script', () => {
         return record;
       };
 
-      Subscriber.findOne = async ({ email }) => subscribers.get(email) || null;
-      Subscriber.create = async (doc) => {
-        const record = { _id: `sub-${subscribers.size + 1}`, ...doc };
-        subscribers.set(doc.email, record);
-        return record;
-      };
-
       // First run against an empty store should create all demo records.
       const firstRun = await seedDatabase({ closeConnection: false });
       assert.equal(firstRun.adminCreated, true);
       assert.equal(firstRun.customerCreated, true);
       assert.equal(firstRun.productsCreated, sampleProducts.length);
       assert.equal(firstRun.ordersCreated, 2);
-      assert.equal(firstRun.subscriberCreated, true);
 
       // Second run against the populated store should create 0 duplicate records.
       const secondRun = await seedDatabase({ closeConnection: false });
@@ -99,7 +85,6 @@ describe('Non-destructive seed script', () => {
       assert.equal(secondRun.customerCreated, false);
       assert.equal(secondRun.productsCreated, 0);
       assert.equal(secondRun.ordersCreated, 0);
-      assert.equal(secondRun.subscriberCreated, false);
     } finally {
       // Restore all original Mongoose methods and environment variables regardless of test outcome.
       process.env.MONGO_URI = originalMongoUri;
@@ -113,9 +98,6 @@ describe('Non-destructive seed script', () => {
       Order.findOne = originals.orderFindOne;
       Order.create = originals.orderCreate;
       Order.deleteMany = originals.orderDeleteMany;
-      Subscriber.findOne = originals.subscriberFindOne;
-      Subscriber.create = originals.subscriberCreate;
-      Subscriber.deleteMany = originals.subscriberDeleteMany;
     }
   });
 });

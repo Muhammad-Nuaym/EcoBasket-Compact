@@ -78,9 +78,4 @@ export const adminAPI = {
   getStats: () => api.get('/admin/stats'),
 };
 
-// Public newsletter signup endpoint (backend/routes/newsletterRoutes.js).
-export const newsletterAPI = {
-  subscribe: (email) => api.post('/newsletter', { email }),
-};
-
 export default api;

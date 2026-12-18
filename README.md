@@ -7,7 +7,7 @@ EcoBasket is a full-stack sustainable online shopping platform built with **Mong
 ## 1. Key Features
 
 ### Customer Experience
-- **Editorial Homepage**: Hero section, Shop by Category grid (8 sustainable categories), Featured Products with ratings & eco badges, Sustainability Commitments, Green Product Comparison promo, and a live MongoDB-backed Newsletter subscription.
+- **Editorial Homepage**: Hero section, Shop by Category grid (8 sustainable categories), Featured Products with ratings & eco badges, Sustainability Commitments, and Green Product Comparison promo.
 - **Product Catalogue & Search**: Displays products from MongoDB with keyword search, category filtering, price range filtering, minimum Eco Score filtering, in-stock filter, sorting, and individual product details pages.
 - **Green Product Comparison**: Side-by-side comparison table for 2–4 products showing Price, Primary Material, Reusability, Packaging Type, Sustainability Characteristics, and a 4-pillar Eco Score breakdown.
 - **JWT Authentication**: Customer registration, login, bcryptjs password hashing, protected customer routes, and logout.
@@ -35,7 +35,7 @@ EcoBasket is a full-stack sustainable online shopping platform built with **Mong
 | | `jsonwebtoken` | Stateless JWT authentication tokens (`Bearer <token>`) |
 | | `dotenv` | Loads environment configuration from `.env` |
 | | `cors` | Enables cross-origin requests from the React frontend |
-| **Database** | `MongoDB` | Stores Users, Products, Orders, and Newsletter Subscribers |
+| **Database** | `MongoDB` | Stores Users, Products, and Orders |
 
 ---
 
@@ -62,7 +62,6 @@ EcoBasket/
 │   ├── controllers/
 │   │   ├── authController.js       # Register, login, profile
 │   │   ├── cartController.js       # Persistent cart CRUD
-│   │   ├── newsletterController.js # Newsletter subscription
 │   │   ├── orderController.js      # Checkout, order tracking, admin stats
 │   │   └── productController.js    # Catalogue, search, compare, admin CRUD
 │   ├── middleware/
@@ -71,13 +70,11 @@ EcoBasket/
 │   ├── models/
 │   │   ├── Order.js
 │   │   ├── Product.js
-│   │   ├── Subscriber.js
 │   │   └── User.js
 │   ├── routes/
 │   │   ├── adminRoutes.js
 │   │   ├── authRoutes.js
 │   │   ├── cartRoutes.js
-│   │   ├── newsletterRoutes.js
 │   │   ├── orderRoutes.js
 │   │   └── productRoutes.js
 │   ├── seed/
@@ -117,7 +114,7 @@ EcoBasket/
 ### Backend request flow
 - `backend/server.js` creates the Express app, configures middleware, and mounts API routes.
 - `backend/routes/` maps each URL and HTTP method to a controller function.
-- `backend/controllers/` contains the application logic for accounts, products, carts, orders, and newsletter subscriptions.
+- `backend/controllers/` contains the application logic for accounts, products, carts, and orders.
 - `backend/models/` defines the MongoDB document structure and validation rules.
 - `backend/middleware/` checks login permissions and handles errors.
 - `backend/config/db.js` connects the backend to MongoDB.
@@ -197,9 +194,6 @@ Base URL: `http://localhost:5000/api`
 - `GET /api/orders` — List all customer orders (**Admin Required**, optional `?status=Pending`)
 - `PATCH /api/orders/:id/status` — Update order status (**Admin Required**, `{ status, note }`)
 - `GET /api/admin/stats` — Get total products, users, orders, revenue, status breakdown, and low-stock list (**Admin Required**)
-
-### Newsletter (`/api/newsletter`)
-- `POST /api/newsletter` — Subscribe email (`{ email }`)
 
 ---
 

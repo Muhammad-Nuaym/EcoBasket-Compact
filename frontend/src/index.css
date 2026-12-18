@@ -40,7 +40,6 @@
   --surface-why: var(--color-pale-green);
   --surface-compare: var(--color-soft-beige);
   --surface-living: var(--color-light-sage);
-  --surface-newsletter: var(--color-forest);
   --surface-footer: var(--color-cream);
 
   --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -1619,56 +1618,8 @@ button, input, select, textarea {
 }
 
 /* ===========================
-   Newsletter Ribbon & Lighter Warm Cream/Sage Footer
+   Lighter Warm Cream & Sage Footer
    =========================== */
-.newsletter-ribbon-wrap {
-  position: relative;
-  background-color: var(--color-sage);
-  padding-top: 18px;
-  overflow: hidden;
-}
-
-.newsletter-ribbon-inner {
-  position: relative;
-  background-color: var(--surface-newsletter);
-  color: var(--color-white);
-  padding: 2.5rem 0;
-  border-top-left-radius: 44px;
-  border-top-right-radius: 44px;
-  overflow: hidden;
-}
-
-.newsletter-showcase {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 2rem;
-  align-items: center;
-}
-
-.newsletter-form-pill {
-  display: flex;
-  gap: 0.45rem;
-  background-color: var(--color-white);
-  padding: 0.38rem;
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-sm);
-}
-
-.newsletter-form-pill input {
-  flex: 1;
-  min-width: 0;
-  padding: 0.65rem 1.1rem;
-  border-radius: var(--radius-pill);
-  border: none;
-  background-color: transparent;
-  color: var(--color-charcoal);
-  font-size: 0.92rem;
-}
-
-.newsletter-form-pill input:focus {
-  outline: none;
-}
-
 /* Light Premium Cream & Sage Footer */
 .footer {
   position: relative;
@@ -2106,7 +2057,6 @@ button, input, select, textarea {
 .why-strip-layout > *,
 .compare-spotlight-grid > *,
 .editorial-living-grid > *,
-.newsletter-showcase > *,
 .shop-layout > *,
 .auth-split-wrap > *,
 .hero-split > * {
@@ -2121,8 +2071,7 @@ button, input, select, textarea {
     grid-template-columns: repeat(3, 1fr);
   }
   .why-strip-layout,
-  .compare-spotlight-grid,
-  .newsletter-showcase {
+  .compare-spotlight-grid {
     grid-template-columns: 1fr;
   }
   .promo-trio-grid {
@@ -2322,11 +2271,6 @@ button, input, select, textarea {
   }
   .promo-banner-media {
     height: 165px;
-  }
-  .newsletter-form-pill {
-    flex-direction: column;
-    border-radius: var(--radius-md);
-    padding: 0.55rem;
   }
   .auth-form-panel {
     padding: 1.85rem 1.35rem;

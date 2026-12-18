@@ -27,13 +27,13 @@ It follows a **Client–Server (3-tier) architecture**:
                   v
 +-----------------------------------+
 |     Database (MongoDB Atlas)      |
-|  Users, Products, Orders, Subs    |
+|     Users, Products, Orders       |
 +-----------------------------------+
 ```
 
 1. **Presentation Layer (Frontend)**: React renders the UI in the browser, manages client-side state (auth, cart, comparison, toasts), and sends API requests using Axios.
 2. **Application Layer (Backend)**: Node.js and Express receive HTTP requests, verify authentication/roles through middleware, run business logic inside controllers, and return structured JSON responses.
-3. **Data Layer (Database)**: MongoDB stores persistent records (`User`, `Product`, `Order`, `Subscriber`), and Mongoose enforces schemas, validation, and hooks.
+3. **Data Layer (Database)**: MongoDB stores persistent records (`User`, `Product`, `Order`), and Mongoose enforces schemas, validation, and hooks.
 
 ---
 
@@ -90,7 +90,7 @@ frontend/
     │   ├── BrandLogo.jsx       # Reusable SVG basket-and-leaf logo
     │   └── SectionDecor.jsx    # Decorative SVG wave dividers and botanical accents
     └── pages/
-        ├── HomePage.jsx        # Hero carousel, categories, featured products, compare spotlight, newsletter
+        ├── HomePage.jsx        # Hero carousel, categories, featured products, compare spotlight
         ├── ShopPage.jsx        # Search, category, price, Eco Score, stock filters, and sorting
         ├── ProductDetailsPage.jsx # Full specs, 4-pillar Eco Score bars, add-to-cart, related items
         ├── CartPage.jsx        # Item quantity controls, free-shipping progress bar, subtotal
@@ -114,28 +114,25 @@ backend/
 ├── models/
 │   ├── User.js                 # User schema, embedded cartItemSchema, bcrypt pre-save & matchPassword
 │   ├── Product.js              # Product schema, 8 categories, 4 Eco Score pillars & pre-save calculation
-│   ├── Order.js                # Order schema, item snapshots, COD fields, statusHistory
-│   └── Subscriber.js           # Unique lowercase email schema for newsletter subscribers
+│   └── Order.js                # Order schema, item snapshots, COD fields, statusHistory
 ├── routes/
 │   ├── authRoutes.js           # /api/auth/*
 │   ├── productRoutes.js        # /api/products/*
 │   ├── cartRoutes.js           # /api/cart/* (all protected)
 │   ├── orderRoutes.js          # /api/orders/* (customer + admin endpoints)
-│   ├── adminRoutes.js          # /api/admin/stats (admin only)
-│   └── newsletterRoutes.js     # /api/newsletter
+│   └── adminRoutes.js          # /api/admin/stats (admin only)
 ├── controllers/
 │   ├── authController.js       # registerUser, loginUser, getUserProfile
 │   ├── productController.js    # getProducts, getCategories, compareProducts, getEcoRubric, CRUD
 │   ├── cartController.js       # formatCartResponse, getCart, addToCart, updateCartItem, remove, clear
-│   ├── orderController.js      # createOrder, getMyOrders, getOrderById, getAllOrders, status updates, stats
-│   └── newsletterController.js # subscribeNewsletter
+│   └── orderController.js      # createOrder, getMyOrders, getOrderById, getAllOrders, status updates, stats
 ├── middleware/
 │   ├── authMiddleware.js       # protect (JWT verification) & adminOnly (role check)
 │   └── errorMiddleware.js      # notFound (404) & errorHandler (centralized Mongoose/API error JSON)
 ├── utils/
 │   └── ecoScore.js             # ECO_SCORE_RUBRIC, clamp(), calculateEcoScore(), getEcoGrade()
 ├── seed/
-│   └── seedData.js             # Non-destructive seeder for 16 products, 2 users, 2 orders, 1 subscriber
+│   └── seedData.js             # Non-destructive seeder for 16 products, 2 users, 2 orders
 └── tests/
     ├── deployment.test.js      # Tests /, /api/health, CORS origin filtering, and 404 JSON
     └── seed.test.js            # Tests that seedDatabase() never calls deleteMany and skips duplicates
@@ -147,7 +144,7 @@ backend/
 
 - **`frontend/src/App.jsx`**: Wraps the app in `<BrowserRouter>`, `<ToastProvider>`, `<AuthProvider>`, `<CartProvider>`, and `<CompareProvider>`. Notice `CartProvider` is placed inside `AuthProvider` because `CartContext` reads `isAuthenticated` to switch between `localStorage` and MongoDB.
 - **`frontend/src/services/api.js`**: Centralizes `API_BASE_URL` (`import.meta.env.VITE_API_URL || 'http://localhost:5000/api'`) and creates one Axios instance (`api`). Every protected API call automatically includes the JWT via `api.interceptors.request.use(...)`.
-- **`backend/server.js`**: Configures `trust proxy`, dynamic CORS validation via `getAllowedOrigins()`, JSON parsing, `/api/health`, mounts all 6 feature route modules, and registers `notFound` + `errorHandler` last. Exports `app` without binding a port when imported by tests (`if (require.main === module)`).
+- **`backend/server.js`**: Configures `trust proxy`, dynamic CORS validation via `getAllowedOrigins()`, JSON parsing, `/api/health`, mounts all 5 feature route modules, and registers `notFound` + `errorHandler` last. Exports `app` without binding a port when imported by tests (`if (require.main === module)`).
 - **`backend/utils/ecoScore.js`**: Holds the 4-pillar `ECO_SCORE_RUBRIC`, `calculateEcoScore()`, and `getEcoGrade()`. Used by both `Product.js` (on save) and `productController.js` (for comparison and `/eco-rubric`).
 
 ---
@@ -174,7 +171,7 @@ backend/
 
 ## 6. Database Models & Relationships (MongoDB + Mongoose)
 
-EcoBasket uses **4 Mongoose models** in `backend/models/`:
+EcoBasket uses **3 Mongoose models** in `backend/models/`:
 
 1. **`User` (`User.js`)**:
    - Fields: `name`, `email` (unique, lowercase), `password` (`select: false`), `role` (`'customer'` | `'admin'`), `cart`.
@@ -188,9 +185,6 @@ EcoBasket uses **4 Mongoose models** in `backend/models/`:
 3. **`Order` (`Order.js`)**:
    - Fields: `orderId` (unique string like `ECO-2026-A3F9B2`), `user` (`ObjectId` referencing `User`), `items` (`[orderItemSchema]`), `shippingAddress`, `paymentMethod` (`'COD'`), `paymentStatus` (`'Pending'` | `'Paid'`), `subtotal`, `shippingCost`, `totalAmount`, `status` (`'Placed'` | `'Confirmed'` | `'Processing'` | `'Shipped'` | `'Delivered'`), `statusHistory`.
    - **Why `orderItemSchema` stores `name`, `image`, and `price` snapshots**: If an admin later edits a product's price or deletes a product, past customer orders still show the exact price and item name from the time of purchase.
-
-4. **`Subscriber` (`Subscriber.js`)**:
-   - Fields: `email` (unique, lowercase, regex-validated). Stores newsletter signups from the homepage.
 
 ---
 
