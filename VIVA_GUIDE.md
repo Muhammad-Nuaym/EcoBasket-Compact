@@ -81,6 +81,8 @@ frontend/
     │   ├── CartContext.jsx     # Guest localStorage cart + MongoDB cart + login merge
     │   └── ToastContext.jsx    # Global temporary success/error toast notifications
     ├── components/
+    │   ├── admin/              # AdminOverviewTab, AdminProductsTab, AdminOrdersTab
+    │   ├── AuthBenefitsStrip.jsx # Shared bottom benefits banner on LoginPage & RegisterPage
     │   ├── Navbar.jsx          # Announcement bar, category dropdown, search, cart count
     │   ├── Footer.jsx          # Brand summary, category/support links, COD & contact info
     │   ├── ProductCard.jsx     # Reusable product card with Eco Score badge and Add to Cart

@@ -71,14 +71,12 @@ const getProducts = async (req, res, next) => {
     }
 
     // Apply minimum and/or maximum price filters using MongoDB comparison operators ($gte / $lte).
-    if (minPrice !== undefined || maxPrice !== undefined) {
+    const hasMinPrice = minPrice !== undefined && minPrice !== '';
+    const hasMaxPrice = maxPrice !== undefined && maxPrice !== '';
+    if (hasMinPrice || hasMaxPrice) {
       filter.price = {};
-      if (minPrice !== undefined && minPrice !== '') {
-        filter.price.$gte = Number(minPrice);
-      }
-      if (maxPrice !== undefined && maxPrice !== '') {
-        filter.price.$lte = Number(maxPrice);
-      }
+      if (hasMinPrice) filter.price.$gte = Number(minPrice);
+      if (hasMaxPrice) filter.price.$lte = Number(maxPrice);
     }
 
     // Filter for products whose Eco Score is at least minEcoScore.

@@ -460,7 +460,7 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* 7. Promotional Cards — Forest Green (#174F32), Sage (#8EAA88) & Warm Cream (#F8F6EF) */}
+      {/* 6. Promotional Cards — Forest Green (#174F32), Sage (#8EAA88) & Warm Cream (#F8F6EF) */}
       <section className="section-band section-band-white">
         <SectionWaveDivider fill="#EAF1E6" variant="wave" />
         <div className="container" style={{ position: 'relative', zIndex: 2 }}>

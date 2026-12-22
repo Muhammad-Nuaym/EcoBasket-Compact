@@ -54,11 +54,11 @@ const Navbar = () => {
       .catch(() => {});
   }, []);
 
-  // Automatically close the mobile drawer and Shop dropdown whenever the user navigates to a new URL.
-  useEffect(() => {
+  // Close the mobile menu and Shop dropdown whenever the user selects a link or logs out.
+  const closeMenus = () => {
     setShopOpen(false);
     setMenuOpen(false);
-  }, [location.pathname, location.search]);
+  };
 
   // Attach a global mousedown listener to close the Shop dropdown when clicking anywhere outside it.
   useEffect(() => {
@@ -119,7 +119,13 @@ const Navbar = () => {
           </Link>
 
           {/* Primary navigation links (collapses into mobile drawer on small screens). */}
-          <nav className={`nav-links ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
+          <nav
+            className={`nav-links ${menuOpen ? 'open' : ''}`}
+            aria-label="Main navigation"
+            onClick={(e) => {
+              if (e.target.closest('a')) closeMenus();
+            }}
+          >
             <NavLink
               to="/"
               end

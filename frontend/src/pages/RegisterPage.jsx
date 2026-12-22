@@ -9,15 +9,13 @@ import {
   User,
   Mail,
   Lock,
-  Leaf,
-  Globe,
-  Heart,
 } from 'lucide-react';
 // Import useAuth to call `register(name, email, password)` from AuthContext.
 import { useAuth } from '../context/AuthContext';
 import BrandLogo from '../components/BrandLogo';
 import SafeImage from '../components/SafeImage';
-import { SectionWaveDivider, BotanicalSprig, BotanicalWatermark } from '../components/SectionDecor';
+import AuthBenefitsStrip from '../components/AuthBenefitsStrip';
+import { BotanicalSprig, BotanicalWatermark } from '../components/SectionDecor';
 
 /**
  * RegisterPage component (`/register`):
@@ -242,29 +240,7 @@ const RegisterPage = () => {
         </div>
       </div>
 
-      {/* Curved Light Sage Bottom Benefits Strip */}
-      <section className="auth-benefits-strip" aria-label="EcoBasket benefits">
-        <SectionWaveDivider fill="#F8F6EF" variant="arch" />
-        <BotanicalSprig side="left" />
-        <BotanicalSprig side="right" />
-
-        <div className="container">
-          <div className="auth-benefits-grid">
-            <div className="auth-benefit-cell">
-              <Leaf size={20} color="var(--color-forest)" aria-hidden="true" />
-              <span>Sustainable Choices</span>
-            </div>
-            <div className="auth-benefit-cell">
-              <Globe size={20} color="var(--color-forest)" aria-hidden="true" />
-              <span>Greener Planet</span>
-            </div>
-            <div className="auth-benefit-cell">
-              <Heart size={20} color="var(--color-forest)" aria-hidden="true" />
-              <span>Better Tomorrow</span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <AuthBenefitsStrip />
     </div>
   );
 };

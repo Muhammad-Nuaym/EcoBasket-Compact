@@ -40,7 +40,7 @@ export const authAPI = {
   getProfile: () => api.get('/auth/profile'),
 };
 
-// Product catalogue, comparison, rubric, and admin product CRUD endpoints (backend/routes/productRoutes.js).
+// Product catalogue, rubric, and admin product CRUD endpoints (backend/routes/productRoutes.js).
 export const productAPI = {
   getAll: (params) => api.get('/products', { params }),
   getCategories: () => api.get('/products/categories'),

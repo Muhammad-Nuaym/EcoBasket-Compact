@@ -1,5 +1,5 @@
-// Import React hooks for managing shipping form state and pre-filling user info.
-import { useState, useEffect } from 'react';
+// Import React useState hook for managing shipping form state and loading status.
+import { useState } from 'react';
 // Import Link and useNavigate to return to Cart or redirect to the new Order confirmation page.
 import { Link, useNavigate } from 'react-router-dom';
 // Import checkout and COD icons from lucide-react.
@@ -50,17 +50,6 @@ const CheckoutPage = () => {
   const [submitting, setSubmitting] = useState(false);
   // Displays client-side validation or backend error messages above the checkout form.
   const [error, setError] = useState('');
-
-  // Pre-fill customer name and email once AuthContext finishes loading the logged-in user profile.
-  useEffect(() => {
-    if (user) {
-      setShippingAddress((prev) => ({
-        ...prev,
-        fullName: prev.fullName || user.name || '',
-        email: prev.email || user.email || '',
-      }));
-    }
-  }, [user]);
 
   // Compute display totals matching the authoritative server calculation in orderController.js.
   const subtotal = Number(cart.subtotal || 0);

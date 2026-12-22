@@ -19,8 +19,6 @@ const generateToken = (user) => {
 
 /**
  * Picks only safe public fields from a User document so the password hash is never sent to the browser.
- * Parameter `user`: Mongoose User document.
- * Return value: plain object containing _id, name, email, and role.
  */
 const formatUserSummary = (user) => ({
   _id: user._id,
@@ -28,6 +26,21 @@ const formatUserSummary = (user) => ({
   email: user.email,
   role: user.role,
 });
+
+/**
+ * Sends a standardized authentication JSON response containing public user details and a signed JWT.
+ */
+const sendAuthResponse = (res, statusCode, message, user) => {
+  const token = generateToken(user);
+  return res.status(statusCode).json({
+    success: true,
+    message,
+    data: {
+      user: formatUserSummary(user),
+      token,
+    },
+  });
+};
 
 /**
  * @desc    Register a new customer account
@@ -76,18 +89,8 @@ const registerUser = async (req, res, next) => {
       role: 'customer',
     });
 
-    // Create an authentication token so the user is logged in immediately after registering.
-    const token = generateToken(user);
-
-    // Send HTTP 201 Created with safe user fields and the JWT token for frontend localStorage.
-    return res.status(201).json({
-      success: true,
-      message: 'Account registered successfully.',
-      data: {
-        user: formatUserSummary(user),
-        token,
-      },
-    });
+    // Send HTTP 201 Created with safe user fields and a fresh JWT token.
+    return sendAuthResponse(res, 201, 'Account registered successfully.', user);
   } catch (error) {
     // Forward unexpected Mongoose validation or database errors to errorMiddleware.js.
     next(error);
@@ -135,18 +138,8 @@ const loginUser = async (req, res, next) => {
       });
     }
 
-    // Issue a fresh JWT token for this verified session.
-    const token = generateToken(user);
-
-    // Return HTTP 200 OK with public user details and the JWT.
-    return res.status(200).json({
-      success: true,
-      message: 'Logged in successfully.',
-      data: {
-        user: formatUserSummary(user),
-        token,
-      },
-    });
+    // Return HTTP 200 OK with safe public user details and a fresh JWT token.
+    return sendAuthResponse(res, 200, 'Logged in successfully.', user);
   } catch (error) {
     // Forward any unexpected error to the centralized error handler.
     next(error);

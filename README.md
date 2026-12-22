@@ -1,22 +1,29 @@
 # EcoBasket — Sustainable E-Commerce Platform (MERN Stack)
 
-EcoBasket is a full-stack sustainable online shopping platform built with **MongoDB, Express.js, React.js, and Node.js (MERN)**. It enables customers to browse environmentally conscious products, evaluate items using a transparent 100-point **Eco Score** rubric, manage a persistent shopping cart, place Cash on Delivery orders, track order statuses, and administer products and orders through a role-protected Admin Dashboard.
+**Tagline:** *Shop Eco-Friendly. Live Sustainably.*
+
+EcoBasket is a full-stack sustainable online shopping platform built with **MongoDB, Express.js, React.js, and Node.js (MERN)**. It enables customers to browse environmentally conscious products, evaluate items using a transparent 100-point **Eco Score** rubric, manage a persistent shopping cart, place Cash on Delivery (COD) orders, track order statuses, and administer products and orders through a role-protected Admin Dashboard.
+
+- **Live Frontend (Vercel):** https://ecobaskets.vercel.app/
+- **Live Backend API (Render):** https://ecobasket-backend.onrender.com
+- **Repository:** https://github.com/Muhammad-Nuaym/EcoBasket-Compact
 
 ---
 
 ## 1. Key Features
 
 ### Customer Experience
-- **Editorial Homepage**: Hero section, Shop by Category grid (8 sustainable categories), Featured Products with ratings & eco badges, and Sustainability Commitments.
-- **Product Catalogue & Search**: Displays products from MongoDB with keyword search, category filtering, price range filtering, minimum Eco Score filtering, in-stock filter, sorting, and individual product details pages.
-- **JWT Authentication**: Customer registration, login, bcryptjs password hashing, protected customer routes, and logout.
-- **Shopping Cart**: Add/remove items, adjust quantities, automatic subtotal/shipping calculation, and database persistence for signed-in customers (with automatic guest-cart merge on login).
-- **Checkout & Order Tracking**: Shipping address validation, Cash on Delivery (COD), unique Order ID generation (`ECO-YYYY-XXXXXX`), order confirmation, previous orders list, and order status tracking (`Placed` → `Confirmed` → `Processing` → `Shipped` → `Delivered`).
+- **Editorial Homepage**: Hero carousel, Shop by Category grid (8 sustainable categories), Featured Products with ratings & Eco Score badges, Sustainability Commitments, Sustainable Living story, and promotional highlights.
+- **Product Catalogue & Search**: Displays products from MongoDB with keyword search, category filtering, INR price range filtering, minimum Eco Score filtering, in-stock filter, sorting, and individual product details pages.
+- **Transparent 100-Point Eco Score**: Every product displays a 4-pillar sustainability breakdown (Material, Reusability, Packaging, Lifecycle).
+- **JWT Authentication**: Customer registration, login, `bcryptjs` password hashing, protected customer routes, and logout.
+- **Hybrid Shopping Cart**: Add/remove items, adjust quantities, automatic subtotal/shipping calculation (`₹999+` free shipping, else `₹49`), `localStorage` persistence for guests, and database persistence with automatic guest-cart merge on login.
+- **Checkout & Order Tracking**: Shipping address validation, Cash on Delivery (COD), unique Order ID generation (`ECO-YYYY-XXXXXX`), order confirmation, order history, and 5-step order status tracking (`Placed` → `Confirmed` → `Processing` → `Shipped` → `Delivered`).
 
 ### Admin Dashboard (Role-Protected)
-- **Overview & Analytics**: Total products, registered users, total orders, order-value totals, order status counts, and low-stock alerts.
-- **Product & Inventory Management**: Add, edit, and delete products; adjust inventory counts; live Eco Score preview when setting sustainability rubric scores.
-- **Order Management**: Filter all customer orders by status and update fulfillment status (`Placed`, `Confirmed`, `Processing`, `Shipped`, `Delivered`) with status history tracking.
+- **Overview & Analytics**: Total products, registered customers, total orders, order-value totals, order status breakdown, and low-stock alerts.
+- **Product & Inventory Management**: Add, edit, and delete products; quick stock adjustments; live Eco Score preview when setting sustainability rubric scores.
+- **Order & COD Management**: Filter all customer orders by status, update fulfillment status (`Placed` → `Delivered`) with status history notes, and mark COD payment status (`Pending` → `Paid`).
 
 ---
 
@@ -54,15 +61,15 @@ EcoBasket avoids vague claims or invented certifications. Every product is evalu
 ## 4. Project Structure
 
 ```text
-EcoBasket/
+EcoBasket-Compact/
 ├── backend/
 │   ├── config/
 │   │   └── db.js                   # MongoDB connection helper
 │   ├── controllers/
 │   │   ├── authController.js       # Register, login, profile
 │   │   ├── cartController.js       # Persistent cart CRUD
-│   │   ├── orderController.js      # Checkout, order tracking, admin stats
-│   │   └── productController.js    # Catalogue, search, admin CRUD
+│   │   ├── orderController.js      # COD checkout, order tracking, admin stats
+│   │   └── productController.js    # Catalogue, search, categories, admin CRUD
 │   ├── middleware/
 │   │   ├── authMiddleware.js       # JWT protect & adminOnly guards
 │   │   └── errorMiddleware.js      # 404 & centralized error handler
@@ -77,7 +84,10 @@ EcoBasket/
 │   │   ├── orderRoutes.js
 │   │   └── productRoutes.js
 │   ├── seed/
-│   │   └── seedData.js             # Seeds 16 sustainable products, demo users & orders
+│   │   └── seedData.js             # Non-destructive seeder for 16 products, 2 users & 2 orders
+│   ├── tests/
+│   │   ├── deployment.test.js      # Health, CORS, and 404 API tests (node --test)
+│   │   └── seed.test.js            # Non-destructive seed verification
 │   ├── utils/
 │   │   └── ecoScore.js             # Documented 100-pt Eco Score rubric & calculator
 │   ├── .env.example
@@ -86,15 +96,21 @@ EcoBasket/
 ├── frontend/
 │   ├── public/images/              # Local product & hero photographs (.jpg)
 │   ├── src/
-│   │   ├── components/             # Navbar, Footer, ProductCard, ProtectedRoute
+│   │   ├── components/             # Navbar, Footer, ProductCard, ProtectedRoute, SafeImage, etc.
 │   │   ├── context/                # AuthContext, CartContext, ToastContext
-│   │   ├── pages/                  # Home, Shop, ProductDetails, Cart, Checkout, Orders, Admin
-│   │   ├── services/api.js         # Axios instance & endpoint helpers
+│   │   ├── pages/                  # Home, Shop, ProductDetails, Cart, Checkout, Orders, Admin, Auth
+│   │   ├── services/api.js         # Axios instance, VITE_API_URL & JWT interceptor
+│   │   ├── utils/currency.js       # INR formatter & ₹999 free-shipping constants
 │   │   ├── App.jsx
 │   │   ├── index.css               # Forest Green, Sage & Warm Cream design system
 │   │   └── main.jsx
 │   ├── .env.example
+│   ├── vercel.json                 # SPA route rewrite config for Vercel
 │   └── package.json
+├── documentation/
+│   ├── EcoBasket_Complete_Project_Documentation_and_Viva_Guide.md
+│   └── EcoBasket_Complete_Project_Documentation_and_Viva_Guide.pdf
+├── VIVA_GUIDE.md
 └── README.md
 ```
 
@@ -124,7 +140,7 @@ EcoBasket/
 - Passwords are hashed with `bcryptjs`; the backend returns a JWT after login or registration.
 - Checkout uses COD only. The backend calculates prices and shipping from database product data.
 - Shipping is ₹49 below ₹999 and free for orders of ₹999 or more.
-- Eco Score is an educational comparison rubric, not an external certification.
+- Eco Score is an educational sustainability rubric, not an external certification.
 
 ## 6. Setup & Running Locally
 
@@ -162,7 +178,10 @@ The React frontend runs on `http://localhost:5173`.
 
 ## 7. REST API Documentation (Postman Compatible)
 
-Base URL: `http://localhost:5000/api`
+Base URL: `http://localhost:5000/api` (or `https://ecobasket-backend.onrender.com/api` in production)
+
+### System Health (`/api/health`)
+- `GET /api/health` — Returns backend API status and MongoDB connection state
 
 ### Authentication (`/api/auth`)
 - `POST /api/auth/register` — Register new customer (`{ name, email, password }`)
@@ -189,14 +208,15 @@ Base URL: `http://localhost:5000/api`
 - `POST /api/orders` — Place a COD order from the saved cart (`{ shippingAddress, paymentMethod }`)
 - `GET /api/orders/my-orders` — List logged-in customer's previous orders
 - `GET /api/orders/:id` — Get single order by Mongo `_id` or `orderId` (Owner or Admin)
-- `GET /api/orders` — List all customer orders (**Admin Required**, optional `?status=Pending`)
-- `PATCH /api/orders/:id/status` — Update order status (**Admin Required**, `{ status, note }`)
-- `GET /api/admin/stats` — Get total products, users, orders, revenue, status breakdown, and low-stock list (**Admin Required**)
+- `GET /api/orders` — List all customer orders (**Admin Required**, optional `?status=Placed|Confirmed|Processing|Shipped|Delivered`)
+- `PATCH /api/orders/:id/status` — Update order fulfillment status (**Admin Required**, `{ status, note }`)
+- `PATCH /api/orders/:id/payment-status` — Update COD payment status (**Admin Required**, `{ paymentStatus }`)
+- `GET /api/admin/stats` — Get total products, customers, orders, total order value, status breakdown, and low-stock list (**Admin Required**)
 
 ---
 
 ## 8. Verification & Testing Instructions
 
-1. **Seed verification**: Run `npm run seed` in `backend/` to verify MongoDB connectivity and populate 16 products, 2 demo accounts, and 2 historical orders.
-2. **Backend API check**: Start `npm start` in `backend/` and test `GET http://localhost:5000/api/health`, auth endpoints, product filters, cart CRUD, COD checkout, and admin status updates using Postman or `curl`.
-3. **Frontend build & UI check**: Run `npm run build` and `npm run dev` in `frontend/`, then walk through Homepage -> Shop -> Register/Login -> Cart -> COD Checkout -> My Orders -> Admin Dashboard.
+1. **Backend automated tests**: Run `npm test` in `backend/` (`node --test`) to run deployment readiness (`deployment.test.js`) and safe seeding (`seed.test.js`) checks.
+2. **Frontend build & lint**: Run `npm run build` and `npm run lint` (`oxlint`) in `frontend/` to verify zero build or lint errors.
+3. **Seed & local walkthrough**: Run `npm run seed` and `npm run dev` in `backend/`, then `npm run dev` in `frontend/` and walk through Homepage -> Shop -> Product Details -> Register/Login -> Cart -> COD Checkout -> My Orders -> Admin Dashboard.

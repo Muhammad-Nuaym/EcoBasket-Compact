@@ -20,7 +20,10 @@ const BrandLogo = ({ variant = 'primary', showTagline = true, size = 'md' }) => 
   const taglineColor = isLight ? '#B8CEB4' : '#6C756D';
 
   return (
-    <span className="brand-logo-wrap">
+    <span
+      className="brand-logo-wrap"
+      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem' }}
+    >
       {/* Inline SVG basket-and-leaf emblem so the logo scales sharply at any screen resolution. */}
       <svg
         width={iconSize}
@@ -29,6 +32,7 @@ const BrandLogo = ({ variant = 'primary', showTagline = true, size = 'md' }) => 
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="brand-emblem-svg"
+        style={{ flexShrink: 0 }}
         aria-hidden="true"
       >
         <path
@@ -48,13 +52,22 @@ const BrandLogo = ({ variant = 'primary', showTagline = true, size = 'md' }) => 
       </svg>
 
       {/* Wordmark and optional tagline stacked beside the emblem. */}
-      <span className="brand-text-wrap">
-        <span className="brand-wordmark">
+      <span
+        className="brand-text-wrap"
+        style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}
+      >
+        <span
+          className="brand-wordmark"
+          style={{ fontFamily: 'var(--font-brand)', fontSize: '1.25rem', letterSpacing: '-0.02em' }}
+        >
           <span style={{ fontWeight: 600, color: ecoTextColor }}>Eco</span>
           <span style={{ fontWeight: 800, color: basketTextColor }}>Basket</span>
         </span>
         {showTagline && (
-          <span className="brand-subtitle" style={{ color: taglineColor }}>
+          <span
+            className="brand-subtitle"
+            style={{ color: taglineColor, fontSize: '0.72rem', fontWeight: 500, marginTop: '0.15rem' }}
+          >
             Shop Eco-Friendly. Live Sustainably.
           </span>
         )}
