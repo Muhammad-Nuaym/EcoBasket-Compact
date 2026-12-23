@@ -1,13 +1,17 @@
+/*
+  Admin overview showing KPI cards, order status counts, low-stock alerts, and recent orders.
+
+  | Package / Module | Purpose |
+  | Link             | Opens a recent order's detail page. |
+  | lucide-react     | Provides metric and warning icons. |
+  | formatINR        | Formats order values and total revenue in INR. |
+*/
 import { Link } from 'react-router-dom';
 import { Package, Users, ShoppingBag, IndianRupee, AlertTriangle } from 'lucide-react';
 import { formatINR } from '../../utils/currency';
 
-/**
- * AdminOverviewTab: displays store KPI cards, order status counts, low-stock alerts,
- * and a snapshot of the 5 most recent customer orders.
- */
 const AdminOverviewTab = ({ stats, orderStatuses, onOpenOrders }) => {
-  // Data array driving the 4 top KPI cards so card layout is defined once instead of repeated 4 times.
+  // Configuration list for the four top summary metric cards.
   const summaryCards = [
     { label: 'Total Products', value: stats.totalProducts, Icon: Package },
     { label: 'Registered Customers', value: stats.totalUsers, Icon: Users },

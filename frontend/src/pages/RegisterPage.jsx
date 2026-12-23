@@ -1,4 +1,11 @@
-// Import useState for form fields, show/hide password toggles, validation error, and loading state.
+/*
+  Registration page for creating a new customer account and signing in automatically.
+
+  | Package / Hook | Purpose |
+  | useState       | Manages form fields, password toggles, error, and loading state. |
+  | useNavigate    | Redirects new customers to `/shop` after sign-up. |
+  | useAuth        | Calls `register()` to create the account and save the JWT. |
+*/
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -10,23 +17,16 @@ import {
   Mail,
   Lock,
 } from 'lucide-react';
-// Import useAuth to call `register(name, email, password)` from AuthContext.
 import { useAuth } from '../context/AuthContext';
 import BrandLogo from '../components/BrandLogo';
 import SafeImage from '../components/SafeImage';
 import AuthBenefitsStrip from '../components/AuthBenefitsStrip';
 import { BotanicalSprig, BotanicalWatermark } from '../components/SectionDecor';
 
-/**
- * RegisterPage component (`/register`):
- * Validates customer sign-up fields, creates a new customer account via POST /api/auth/register,
- * logs the customer in automatically (merging any guest cart via CartContext), and opens /shop.
- */
 const RegisterPage = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  // Controlled form inputs and UI states.
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -36,10 +36,7 @@ const RegisterPage = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  /**
-   * Validates name length, password length (>= 6), and password confirmation locally
-   * before sending the registration request to the backend.
-   */
+  // Validate inputs locally before creating the customer account.
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');

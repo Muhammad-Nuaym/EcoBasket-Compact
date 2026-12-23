@@ -1,19 +1,12 @@
-/**
- * BrandLogo component: renders the EcoBasket SVG emblem, wordmark, and optional tagline.
- * Props:
- * - variant ('primary' | 'light'): switches text/emblem colors for light vs. dark-green surfaces.
- * - showTagline (boolean): shows or hides the "Shop Eco-Friendly. Live Sustainably." subtitle.
- * - size ('sm' | 'md' | 'lg'): selects the emblem icon dimensions in pixels.
- */
+// Renders the EcoBasket SVG logo, wordmark, and optional tagline (props: variant, showTagline, size).
 const BrandLogo = ({ variant = 'primary', showTagline = true, size = 'md' }) => {
-  // True when rendered on a dark forest-green panel (like LoginPage and RegisterPage).
   const isLight = variant === 'light';
 
-  // Lookup map converting size names into pixel widths/heights.
+  // Map size name to icon pixel dimensions.
   const iconSizes = { sm: 32, md: 40, lg: 46 };
   const iconSize = iconSizes[size] || iconSizes.md;
 
-  // Choose foreground colors that maintain readable contrast against the active background.
+  // Adjust colors for light vs. dark-green backgrounds.
   const cradleColor = isLight ? '#FFFFFF' : '#174F32';
   const ecoTextColor = isLight ? '#EAF1E6' : '#242B25';
   const basketTextColor = isLight ? '#FFFFFF' : '#174F32';
@@ -24,7 +17,7 @@ const BrandLogo = ({ variant = 'primary', showTagline = true, size = 'md' }) => 
       className="brand-logo-wrap"
       style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem' }}
     >
-      {/* Inline SVG basket-and-leaf emblem so the logo scales sharply at any screen resolution. */}
+      {/* Inline SVG emblem so the logo stays sharp at any size. */}
       <svg
         width={iconSize}
         height={iconSize}

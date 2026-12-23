@@ -1,21 +1,22 @@
-// Import React Context and hooks (useCallback memoizes loadCart so useEffect does not loop infinitely).
+/*
+  Global shopping cart state supporting both guest (localStorage) and logged-in (MongoDB) carts.
+
+  | Package / Hook | Purpose |
+  | createContext  | Creates the shared cart store for the app. |
+  | useState       | Stores cart items, totals, and loading state. |
+  | useEffect      | Reloads the cart whenever login status changes. |
+  | useCallback    | Keeps `loadCart` stable so `useEffect` does not loop. |
+  | cartAPI        | Syncs cart items with `/api/cart` for signed-in users. |
+  | useAuth        | Checks whether the visitor is logged in or a guest. |
+*/
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-// Import cartAPI helpers (/api/cart endpoints) from frontend/src/services/api.js.
 import { cartAPI } from '../services/api';
-// Import useAuth so CartProvider knows whether the visitor is a guest or signed-in customer.
 import { useAuth } from './AuthContext';
 
-// CartContext supports two storage modes transparently:
-// - Guests store cart items in browser localStorage (`ecobasket_guest_cart`).
-// - Logged-in users store cart items in MongoDB via `/api/cart` (and merge guest items on login).
 const CartContext = createContext(null);
-// localStorage key used to persist a guest visitor's shopping cart across page refreshes.
 const GUEST_CART_KEY = 'ecobasket_guest_cart';
 
-/**
- * Reads and parses the guest cart array safely from browser localStorage.
- * Returns [] if empty or if stored JSON is corrupted.
- */
+// Read the guest cart safely from browser localStorage.
 const readGuestCart = () => {
   try {
     const raw = localStorage.getItem(GUEST_CART_KEY);
@@ -26,14 +27,10 @@ const readGuestCart = () => {
   }
 };
 
-/**
- * Computes lineTotal, overall subtotal, and itemCount for a guest cart in the browser
- * (matching the exact { items, subtotal, itemCount } shape returned by backend cartController.js).
- */
+// Calculate line totals, subtotal, and item count in the same shape returned by the backend.
 const calculateGuestCart = (items) => {
   let subtotal = 0;
   let itemCount = 0;
-  // Loop over every guest cart entry to calculate line totals and accumulate totals.
   const formatted = items.map((entry) => {
     const lineTotal = Number((entry.product.price * entry.quantity).toFixed(2));
     subtotal += lineTotal;
@@ -47,49 +44,36 @@ const calculateGuestCart = (items) => {
   };
 };
 
-/**
- * CartProvider wraps the app inside AuthProvider and exposes cart data and actions via useCart().
- */
+// Provides cart data and add/update/remove/clear actions to child components.
 export const CartProvider = ({ children }) => {
-  // Subscribe to authentication state; whenever login state changes, the cart reloads automatically.
   const { isAuthenticated } = useAuth();
-  // Holds { items, subtotal, itemCount } displayed by Navbar badge, CartPage, and CheckoutPage.
   const [cart, setCart] = useState({ items: [], subtotal: 0, itemCount: 0 });
-  // Tracks whether the database cart is currently being fetched from /api/cart.
   const [cartLoading, setCartLoading] = useState(false);
 
-  /**
-   * Helper that saves updated guest items into localStorage and updates React cart state together.
-   */
+  // Save guest cart changes to localStorage and React state together.
   const saveGuestCart = (items) => {
     localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items));
     setCart(calculateGuestCart(items));
   };
 
-  /**
-   * Loads the cart from MongoDB (if logged in) or localStorage (if guest).
-   * When a guest logs in, merges any guest items into the MongoDB cart first, then clears the guest copy.
-   */
+  // Load the cart from MongoDB when logged in (merging any guest items) or from localStorage for guests.
   const loadCart = useCallback(async () => {
     if (isAuthenticated) {
       setCartLoading(true);
       try {
-        // Check if the user added items while browsing as a guest before logging in.
+        // Merge any items added before login into the user's database cart.
         const guestItems = readGuestCart();
         if (guestItems.length > 0) {
-          // Send each guest item to POST /api/cart so it is saved in MongoDB.
           for (const gItem of guestItems) {
             try {
               await cartAPI.add(gItem.product._id, gItem.quantity);
             } catch {
-              // Ignore out-of-stock or unavailable items during merge
+              // Skip unavailable or out-of-stock guest items during merge.
             }
           }
-          // Remove the temporary guest cart after merging so items are not duplicated on later logins.
           localStorage.removeItem(GUEST_CART_KEY);
         }
 
-        // Fetch the authoritative populated cart from GET /api/cart.
         const res = await cartAPI.get();
         setCart(res.data.data);
       } catch {
@@ -98,20 +82,15 @@ export const CartProvider = ({ children }) => {
         setCartLoading(false);
       }
     } else {
-      // Guest users keep their cart locally in the browser until they sign in.
       setCart(calculateGuestCart(readGuestCart()));
     }
   }, [isAuthenticated]);
 
-  // Run loadCart on startup and whenever isAuthenticated flips between false and true.
   useEffect(() => {
     loadCart();
   }, [loadCart]);
 
-  /**
-   * Adds `quantity` units of `product` to the cart (MongoDB when signed in, localStorage for guests).
-   * Checks stock limits in both modes and throws an Error if requested quantity exceeds stock.
-   */
+  // Add a product to the cart while enforcing available stock limits.
   const addToCart = async (product, quantity = 1) => {
     if (isAuthenticated) {
       const res = await cartAPI.add(product._id, quantity);
@@ -138,10 +117,7 @@ export const CartProvider = ({ children }) => {
     return { message: `${product.name} added to cart.` };
   };
 
-  /**
-   * Updates the quantity of one cart item (a quantity <= 0 removes the item).
-   * Called by +/- controls on CartPage.jsx.
-   */
+  // Update an item's quantity, removing it if quantity drops to 0 or below.
   const updateQuantity = async (productId, quantity) => {
     if (isAuthenticated) {
       const res = await cartAPI.update(productId, quantity);
@@ -158,9 +134,7 @@ export const CartProvider = ({ children }) => {
     saveGuestCart(nextItems);
   };
 
-  /**
-   * Removes a single product from the cart by its productId.
-   */
+  // Remove a single product from the cart.
   const removeItem = async (productId) => {
     if (isAuthenticated) {
       const res = await cartAPI.remove(productId);
@@ -172,9 +146,7 @@ export const CartProvider = ({ children }) => {
     saveGuestCart(items);
   };
 
-  /**
-   * Empties the entire cart (both in storage and in React state).
-   */
+  // Clear every item from storage and React state.
   const clearCart = async () => {
     if (isAuthenticated) {
       await cartAPI.clear();
@@ -193,7 +165,6 @@ export const CartProvider = ({ children }) => {
         updateQuantity,
         removeItem,
         clearCart,
-        // Expose loadCart as refreshCart so CheckoutPage can reset the cart after order creation.
         refreshCart: loadCart,
       }}
     >
@@ -202,9 +173,7 @@ export const CartProvider = ({ children }) => {
   );
 };
 
-/**
- * Custom hook allowing components (Navbar, ProductCard, CartPage, CheckoutPage) to read and modify the cart.
- */
+// Custom hook for accessing CartContext safely inside components.
 export const useCart = () => {
   const ctx = useContext(CartContext);
   if (!ctx) throw new Error('useCart must be used within CartProvider');

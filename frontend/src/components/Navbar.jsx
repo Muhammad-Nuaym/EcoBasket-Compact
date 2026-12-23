@@ -1,8 +1,17 @@
-// Import React state, effect, and ref hooks (useRef holds a DOM pointer for outside-click detection).
+/*
+  Sticky navigation bar with search, category dropdown, auth controls, and live cart badge.
+
+  | Package / Hook | Purpose |
+  | useState       | Tracks dropdown, mobile menu, categories, and search input. |
+  | useEffect      | Loads categories on mount and listens for outside clicks. |
+  | useRef         | References the Shop dropdown to detect outside clicks. |
+  | react-router   | Handles navigation links, active state, and search redirects. |
+  | useAuth        | Shows login, profile, logout, and Admin link based on role. |
+  | useCart        | Displays the live cart item count badge. |
+  | productAPI     | Fetches category names and counts from the backend. |
+*/
 import { useState, useEffect, useRef } from 'react';
-// Import React Router navigation links and hooks (NavLink automatically adds an 'active' class on matching routes).
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
-// Import UI icons from lucide-react.
 import {
   Leaf,
   ShoppingCart,
@@ -17,36 +26,24 @@ import {
   Truck,
   Sparkles,
 } from 'lucide-react';
-// Import shared Context hooks for user session and cart counter.
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-// Import productAPI to populate the Shop category dropdown with live counts from MongoDB.
 import { productAPI } from '../services/api';
 import BrandLogo from './BrandLogo';
 
-/**
- * Navbar component: persistent top announcement bar + sticky navigation bar shown on all pages.
- * Connects to AuthContext and CartContext so login state and item badges update live.
- */
 const Navbar = () => {
-  // Controls whether the mobile slide-down menu is open.
   const [menuOpen, setMenuOpen] = useState(false);
-  // Controls whether the desktop "Shop" category dropdown is open.
   const [shopOpen, setShopOpen] = useState(false);
-  // Stores [{ name, count }] returned by GET /api/products/categories.
   const [categories, setCategories] = useState([]);
-  // Controlled input state for the desktop and mobile product search bars.
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Read live auth status and cart item count from Context.
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { cart } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
-  // DOM reference pointing to the Shop dropdown wrapper so we can detect clicks outside it.
   const dropdownRef = useRef(null);
 
-  // Fetch category counts once on mount so the Shop dropdown always reflects database categories.
+  // Load live category counts once when the navbar mounts.
   useEffect(() => {
     productAPI
       .getCategories()
@@ -54,13 +51,13 @@ const Navbar = () => {
       .catch(() => {});
   }, []);
 
-  // Close the mobile menu and Shop dropdown whenever the user selects a link or logs out.
+  // Close the Shop dropdown and mobile menu.
   const closeMenus = () => {
     setShopOpen(false);
     setMenuOpen(false);
   };
 
-  // Attach a global mousedown listener to close the Shop dropdown when clicking anywhere outside it.
+  // Close the Shop dropdown when the user clicks outside it.
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -68,18 +65,17 @@ const Navbar = () => {
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    // Clean up listener on unmount to prevent memory leaks.
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Log the user out via AuthContext, close mobile drawer, and redirect to the homepage.
+  // Log the user out and navigate back to the home page.
   const handleLogout = () => {
     logout();
     setMenuOpen(false);
     navigate('/');
   };
 
-  // Submit the navbar search form by navigating to ShopPage with ?search=... in the URL.
+  // Redirect to the Shop page with the entered search query.
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const q = searchQuery.trim();
@@ -87,7 +83,6 @@ const Navbar = () => {
     navigate(q ? `/shop?search=${encodeURIComponent(q)}` : '/shop');
   };
 
-  // Highlights the "Shop" button whenever the user is viewing /shop.
   const isShopActive = location.pathname === '/shop';
 
   return (
@@ -199,7 +194,7 @@ const Navbar = () => {
               About
             </NavLink>
 
-            {/* Only show the Admin link when the logged-in user has role === 'admin'. */}
+            {/* Only display the Admin link for administrator accounts. */}
             {isAdmin && (
               <NavLink
                 to="/admin"

@@ -1,14 +1,21 @@
-// Import React hooks to load the signed-in customer's orders when the page opens.
+/*
+  Customer orders list page showing past Cash on Delivery orders and tracking links.
+
+  | Package / Hook | Purpose |
+  | useState       | Stores the user's orders, loading flag, and error message. |
+  | useEffect      | Loads order history once when the page opens. |
+  | orderAPI       | Calls `GET /api/orders/my-orders`. |
+  | formatINR      | Formats order totals in Indian Rupees. |
+*/
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Package, ArrowRight, Calendar, Banknote } from 'lucide-react';
-// Import orderAPI.getMyOrders (GET /api/orders/my-orders).
 import { orderAPI } from '../services/api';
 import { formatINR } from '../utils/currency';
 import SafeImage from '../components/SafeImage';
 import { BotanicalSprig } from '../components/SectionDecor';
 
-// Lookup map connecting each backend order/payment status to its CSS badge color class in index.css.
+// Maps order and payment statuses to badge CSS classes.
 const STATUS_CLASS = {
   Placed: 'status-placed',
   Confirmed: 'status-confirmed',
@@ -18,17 +25,12 @@ const STATUS_CLASS = {
   Pending: 'status-pending',
 };
 
-/**
- * OrdersPage component (`/orders`, protected route):
- * Displays all previous orders placed by the logged-in customer with status badges and links to OrderDetailPage.
- */
 const OrdersPage = () => {
-  // List of Order documents returned for the current customer.
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Fetch the customer's orders once when OrdersPage mounts (JWT is attached by api.js).
+  // Fetch the signed-in customer's previous orders on mount.
   useEffect(() => {
     orderAPI
       .getMyOrders()

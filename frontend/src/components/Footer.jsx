@@ -1,18 +1,20 @@
-// Import React Router's Link so footer navigation stays inside the SPA without full page reloads.
+/*
+  Persistent footer with brand summary, quick links, categories, support, and contact details.
+
+  | Package / Module | Purpose |
+  | react-router-dom | Navigates between pages without full reloads. |
+  | lucide-react     | Provides mail, phone, location, and COD shield icons. |
+  | BrandLogo        | Renders the EcoBasket logo mark. |
+  | BotanicalSprig   | Adds subtle decorative leaf accents. |
+*/
 import { Link } from 'react-router-dom';
-// Import contact and COD shield icons from lucide-react.
 import { Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
-// Import the reusable brand logo and decorative leaf sprigs.
 import BrandLogo from './BrandLogo';
 import { BotanicalSprig } from './SectionDecor';
 
-// Compute the current year dynamically so the copyright line never becomes outdated.
+// Current year used in the copyright notice.
 const CURRENT_YEAR = new Date().getFullYear();
 
-/**
- * Footer component: displayed at the bottom of every page via App.jsx.
- * Provides brand summary, social links, category shortcuts, customer support links, and contact details.
- */
 const Footer = () => {
   return (
     <footer className="footer">
@@ -97,7 +99,7 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Column 3: Direct category filter links using URL query strings read by ShopPage. */}
+          {/* Category filter links read by ShopPage via URL query params. */}
           <div>
             <h4>Shopping</h4>
             <ul className="footer-links">

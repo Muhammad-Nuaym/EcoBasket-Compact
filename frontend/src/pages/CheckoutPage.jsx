@@ -1,8 +1,16 @@
-// Import React useState hook for managing shipping form state and loading status.
+/*
+  Checkout page for collecting delivery details and placing Cash on Delivery orders.
+
+  | Package / Hook | Purpose |
+  | useState       | Stores address inputs, validation errors, and submit state. |
+  | useNavigate    | Redirects to the order confirmation page after placing an order. |
+  | useCart        | Reads cart items and refreshes the empty cart after checkout. |
+  | useAuth        | Pre-fills the customer's name and email in the form. |
+  | orderAPI       | Sends `POST /api/orders` to create the order in MongoDB. |
+  | currency utils | Formats prices in INR and computes shipping cost. |
+*/
 import { useState } from 'react';
-// Import Link and useNavigate to return to Cart or redirect to the new Order confirmation page.
 import { Link, useNavigate } from 'react-router-dom';
-// Import checkout and COD icons from lucide-react.
 import {
   CheckCircle2,
   ArrowLeft,
@@ -12,29 +20,21 @@ import {
   ShieldCheck,
   Check,
 } from 'lucide-react';
-// Import Cart, Auth, and Toast context hooks.
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-// Import orderAPI to send POST /api/orders to the Express backend.
 import { orderAPI } from '../services/api';
-// Import INR currency formatter and shipping policy constants/helpers.
 import { formatINR, FREE_SHIPPING_THRESHOLD, getShippingCost } from '../utils/currency';
 import SafeImage from '../components/SafeImage';
 import { BotanicalSprig } from '../components/SectionDecor';
 
-/**
- * CheckoutPage component (`/checkout`, protected route):
- * Collects and validates the customer's shipping address, enforces Cash on Delivery (COD),
- * submits the order to POST /api/orders, refreshes CartContext, and redirects to OrderDetailPage.
- */
 const CheckoutPage = () => {
   const { cart, refreshCart } = useCart();
   const { user } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  // Controlled state object holding all delivery address fields required by Order.js.
+  // Pre-fill delivery contact info from the logged-in user profile.
   const [shippingAddress, setShippingAddress] = useState({
     fullName: user?.name || '',
     email: user?.email || '',
@@ -46,25 +46,20 @@ const CheckoutPage = () => {
     postalCode: '',
     country: 'India',
   });
-  // Prevents duplicate order submissions while the POST /api/orders request is running.
   const [submitting, setSubmitting] = useState(false);
-  // Displays client-side validation or backend error messages above the checkout form.
   const [error, setError] = useState('');
 
-  // Compute display totals matching the authoritative server calculation in orderController.js.
+  // Calculate display totals matching the server-side rule in orderController.js.
   const subtotal = Number(cart.subtotal || 0);
   const shippingCost = getShippingCost(subtotal);
   const totalAmount = Number((subtotal + shippingCost).toFixed(2));
 
-  // Generic change handler updating only the shippingAddress key matching the input's `name` attribute.
+  // Update whichever shippingAddress field matches the input's name attribute.
   const handleChange = (e) => {
     setShippingAddress((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  /**
-   * Validates delivery form inputs before sending the request to the backend.
-   * Returns a human-readable error message string, or '' if all fields are valid.
-   */
+  // Validate delivery inputs and return an error message if anything is invalid.
   const validateForm = () => {
     if (!shippingAddress.fullName.trim() || shippingAddress.fullName.trim().length < 2) {
       return 'Please enter a valid customer name.';
@@ -91,14 +86,7 @@ const CheckoutPage = () => {
     return '';
   };
 
-  /**
-   * Handles checkout form submission:
-   * 1. Guards against empty cart or duplicate clicks.
-   * 2. Runs validateForm().
-   * 3. Sends { shippingAddress, paymentMethod: 'COD' } to POST /api/orders.
-   * 4. Calls refreshCart() because the backend clears User.cart after saving the order.
-   * 5. Navigates to `/orders/:id?confirmed=true` so OrderDetailPage shows the confirmation banner.
-   */
+  // Submit the COD order, sync the cleared cart, and redirect to the confirmation screen.
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
     if (submitting) return;
@@ -123,7 +111,7 @@ const CheckoutPage = () => {
       });
 
       const createdOrder = res.data.data;
-      // Backend clears the database cart on order creation; refreshCart() syncs the Navbar badge and CartContext.
+      // Refresh cart state because the backend empties User.cart on order creation.
       await refreshCart();
       showToast('success', `Order ${createdOrder.orderId} placed with Cash on Delivery!`);
       navigate(`/orders/${createdOrder._id}?confirmed=true`);
@@ -137,7 +125,7 @@ const CheckoutPage = () => {
     }
   };
 
-  // Prevent checking out an empty cart by showing a friendly link back to /shop.
+  // Show an empty-state prompt if there are no items to check out.
   if (cart.items.length === 0) {
     return (
       <div className="container page-section">

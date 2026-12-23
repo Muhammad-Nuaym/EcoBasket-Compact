@@ -1,18 +1,13 @@
-/**
- * Eco Score Rubric & Calculation Utility (backend/utils/ecoScore.js)
- *
- * EcoBasket uses a transparent, 100-point scoring system across four pillars:
- * 1. Material Sustainability (0 - 30 pts): Renewability, recycled content, or organic origin.
- * 2. Reusability & Lifespan (0 - 30 pts): Multi-year reuse vs. short-term compostable replacement.
- * 3. Packaging Impact (0 - 20 pts): Plastic-free, minimal, recycled, or home-compostable packaging.
- * 4. Lifecycle & Production (0 - 20 pts): Low-water usage, biodegradability, and repairability/end-of-life.
- *
- * Note: Scores are self-assessed product attributes for educational clarity and do not
- * represent third-party legal certifications.
- */
+/*
+  100-point Eco Score rubric, calculator, and grade helper.
 
-// Official rubric metadata returned by GET /api/products/eco-rubric
-// so AboutPage always displays the exact rules used by the backend.
+  | Export            | Purpose |
+  | ECO_SCORE_RUBRIC  | Stores the four scoring categories shown on the About page. |
+  | calculateEcoScore | Clamps each pillar score and sums them into `ecoScore`. |
+  | getEcoGrade       | Converts a numeric Eco Score into a letter grade label. |
+*/
+
+// Four sustainability pillars totaling 100 points.
 const ECO_SCORE_RUBRIC = [
   {
     key: 'materialScore',
@@ -40,20 +35,14 @@ const ECO_SCORE_RUBRIC = [
   },
 ];
 
-/**
- * Converts an input to a rounded integer and clamps it between `min` and `max`.
- * If the input is not a valid number (NaN), falls back safely to `min` (0).
- */
+// Round a value and keep it within the given min and max range.
 const clamp = (value, min, max) => {
   const num = Number(value);
   if (Number.isNaN(num)) return min;
   return Math.max(min, Math.min(max, Math.round(num)));
 };
 
-/**
- * Validates and clamps all four pillar scores, then adds them into `ecoScore` (0 to 100).
- * Called automatically by the Product Mongoose `pre('save')` hook in backend/models/Product.js.
- */
+// Clamp all four pillar scores and return them with their combined total.
 const calculateEcoScore = ({
   materialScore = 0,
   reusabilityScore = 0,
@@ -74,10 +63,7 @@ const calculateEcoScore = ({
   };
 };
 
-/**
- * Converts a numeric 0–100 Eco Score into a readable grade badge
- * displayed on ProductDetailsPage.
- */
+// Convert a 0-100 Eco Score into a readable grade badge.
 const getEcoGrade = (score) => {
   if (score >= 85) return 'A+ (Exemplary)';
   if (score >= 70) return 'A (High Impact)';
@@ -85,7 +71,6 @@ const getEcoGrade = (score) => {
   return 'C (Standard)';
 };
 
-// Export rubric, calculator, and grade helper for models, controllers, and frontend display APIs.
 module.exports = {
   ECO_SCORE_RUBRIC,
   calculateEcoScore,

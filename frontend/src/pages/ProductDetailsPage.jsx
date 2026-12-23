@@ -1,8 +1,16 @@
-// Import React hooks for loading product data on route parameter change.
+/*
+  Product detail page displaying specs, 4-pillar Eco Score breakdown, and related items.
+
+  | Package / Hook | Purpose |
+  | useState       | Stores product info, related items, quantity, and loading/error states. |
+  | useEffect      | Fetches product details and related items when `:id` changes. |
+  | useParams      | Reads the product ID from `/products/:id`. |
+  | productAPI     | Calls `GET /api/products/:id` and category queries. |
+  | useCart        | Adds the chosen quantity to the cart. |
+  | useToast       | Shows feedback when adding to cart. |
+*/
 import { useEffect, useState } from 'react';
-// Import React Router hooks: useParams reads `:id` from `/products/:id`, Link and useNavigate handle navigation.
 import { useParams, Link, useNavigate } from 'react-router-dom';
-// Import product detail icons.
 import {
   ArrowLeft,
   Star,
@@ -12,39 +20,28 @@ import {
   Recycle,
   Truck,
 } from 'lucide-react';
-// Import productAPI (GET /api/products/:id and GET /api/products?category=...).
 import { productAPI } from '../services/api';
-// Import Cart and Toast context hooks.
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
-// Import INR currency helper and reusable UI components.
 import { formatINR } from '../utils/currency';
 import SafeImage from '../components/SafeImage';
 import ProductCard from '../components/ProductCard';
 import { SectionWaveDivider, BotanicalSprig } from '../components/SectionDecor';
 
-/**
- * ProductDetailsPage component (`/products/:id`):
- * Displays full product photography, pricing, stock, quantity selector, sustainability specs,
- * 4-pillar Eco Score progress bars, and related products from the same category.
- */
 const ProductDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
   const { showToast } = useToast();
 
-  // Main product returned by GET /api/products/:id.
   const [product, setProduct] = useState(null);
-  // Up to 4 other products in the same category.
   const [relatedProducts, setRelatedProducts] = useState([]);
-  // Page loading, API error, selected quantity, and Add-to-Cart button loading state.
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
 
-  // Fetch the product and then fetch related items in its category whenever `:id` changes.
+  // Load the selected product and up to 4 related items from the same category.
   useEffect(() => {
     setLoading(true);
     setError('');
@@ -55,11 +52,10 @@ const ProductDetailsPage = () => {
       .then((res) => {
         const fetched = res.data.data;
         setProduct(fetched);
-        // Chain a second request to load products sharing the same category.
         return productAPI.getAll({ category: fetched.category });
       })
       .then((relRes) => {
-        // Exclude the current product from the related products grid and cap at 4 items.
+        // Exclude the current product from the related items list.
         const others = (relRes?.data?.data || []).filter((item) => item._id !== id);
         setRelatedProducts(others.slice(0, 4));
       })
@@ -69,7 +65,7 @@ const ProductDetailsPage = () => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  // Render skeleton placeholders while fetching from the backend.
+  // Show loading placeholders while fetching product data.
   if (loading) {
     return (
       <div className="container page-section">
@@ -91,7 +87,7 @@ const ProductDetailsPage = () => {
     );
   }
 
-  // Render an error alert with a link back to the Shop if the product ID was invalid or missing.
+  // Show an error banner if the product ID is missing or invalid.
   if (error || !product) {
     return (
       <div className="container page-section">
@@ -109,7 +105,7 @@ const ProductDetailsPage = () => {
     typeof product.numReviews === 'number' &&
     product.numReviews > 0;
 
-  // Add the selected quantity to the cart and display success or stock error notifications.
+  // Add the selected quantity to the cart and display toast feedback.
   const handleAddToCart = async () => {
     setAdding(true);
     try {
@@ -125,7 +121,7 @@ const ProductDetailsPage = () => {
     }
   };
 
-  // Four Eco Score pillars matching backend/utils/ecoScore.js so each renders as a progress bar.
+  // Four Eco Score pillars displayed as progress bars.
   const pillars = [
     { label: 'Material Sustainability', value: product.materialScore, max: 30 },
     { label: 'Reusability & Lifespan', value: product.reusabilityScore, max: 30 },

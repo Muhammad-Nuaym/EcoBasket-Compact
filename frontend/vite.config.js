@@ -1,10 +1,13 @@
-// Import the official React plugin for Vite (enables JSX compilation and Fast Refresh during development).
+/*
+  Vite build and dev server configuration for the React frontend.
+
+  | Package / Module     | Purpose |
+  | @vitejs/plugin-react | Compiles JSX and enables fast live reloads during development. |
+  | vite (defineConfig)  | Provides structured Vite configuration with editor hints. |
+*/
 import react from '@vitejs/plugin-react'
-// Import defineConfig helper for IDE autocompletion and type-safe Vite configuration.
 import { defineConfig } from 'vite'
 
-// Export Vite configuration; https://vite.dev/config/
 export default defineConfig({
-  // Register React plugin so Vite can transform .jsx files into standard browser JavaScript.
   plugins: [react()],
 })

@@ -1,11 +1,15 @@
+/*
+  Admin products tab with Add/Edit form, live search filter, and inventory table.
+
+  | Package / Module | Purpose |
+  | lucide-react     | Provides edit, delete, and search icons. |
+  | formatINR        | Formats product prices in Indian Rupees. |
+  | SafeImage        | Displays product thumbnails with fallback support. |
+*/
 import { Pencil, Trash2, Search } from 'lucide-react';
 import { formatINR } from '../../utils/currency';
 import SafeImage from '../SafeImage';
 
-/**
- * AdminProductsTab: displays the Add/Edit product form, quick search filter,
- * and the inventory management table with +1/-1 stock controls.
- */
 const AdminProductsTab = ({
   products,
   categories,
@@ -22,8 +26,7 @@ const AdminProductsTab = ({
   onDeleteProduct,
   onQuickStockChange,
 }) => {
-  // Show a live Eco Score total as the admin adjusts the 4 rubric inputs;
-  // the backend Product pre('save') hook computes and clamps the authoritative score on save.
+  // Live Eco Score preview in the form; backend recalculates and clamps the final score on save.
   const livePreviewEcoScore =
     Number(formData.materialScore || 0) +
     Number(formData.reusabilityScore || 0) +

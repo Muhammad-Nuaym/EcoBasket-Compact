@@ -1,15 +1,15 @@
-// Import Link to navigate back to the homepage and icons for policy header display.
+/*
+  Reusable policy page layout shared by the /privacy and /terms routes.
+
+  | Prop     | Purpose |
+  | title    | Heading displayed in the top banner. |
+  | subtitle | Short summary below the heading. |
+  | sections | Array of `{ heading, body }` policy entries. |
+*/
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { BotanicalSprig } from '../components/SectionDecor';
 
-/**
- * InfoPage component: reusable static policy layout shared by `/privacy` and `/terms` in App.jsx.
- * Props:
- * - title (string): main heading shown in the header band.
- * - subtitle (string): short description under the title.
- * - sections (array of { heading, body }): policy paragraphs rendered inside the card.
- */
 const InfoPage = ({ title, subtitle, sections }) => {
   return (
     <div>

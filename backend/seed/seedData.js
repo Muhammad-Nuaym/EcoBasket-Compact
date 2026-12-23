@@ -1,19 +1,25 @@
-// Import Node's path module to locate backend/.env reliably regardless of where `node` is launched from.
+/*
+  Safely seeds demo users, 16 sample products, and 2 sample orders without deleting existing data.
+
+  | Package / Module | Purpose |
+  | path             | Builds a reliable path to `backend/.env`. |
+  | dotenv           | Loads `MONGO_URI` and settings from `.env`. |
+  | mongoose         | Closes the database connection after seeding completes. |
+  | connectDB        | Connects the script to MongoDB. |
+  | User/Product/Order | Inserts missing sample records using Mongoose models. |
+*/
 const path = require('path');
-// Import dotenv to load MONGO_URI and other settings from backend/.env.
 const dotenv = require('dotenv');
-// Import Mongoose so we can close the database connection cleanly after CLI seeding finishes.
 const mongoose = require('mongoose');
-// Import our shared MongoDB connection helper and all three core database models.
 const connectDB = require('../config/db');
 const User = require('../models/User');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
 
-// Load backend/.env only for variables not already set in the environment.
+// Load environment variables from backend/.env.
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
-// 16 sample sustainable products (2 per category across all 8 categories) inserted if missing.
+// 16 sample sustainable products (2 for each of the 8 categories).
 const sampleProducts = [
   {
     name: 'Bamboo Charcoal Toothbrush Set (4-Pack)',
@@ -417,30 +423,21 @@ const sampleProducts = [
   },
 ];
 
-/**
- * Looks up a user by email; creates the account only if it does not already exist.
- * Returns { user, created } so the caller knows whether a new record was inserted.
- */
+// Find a user by email or create one if missing.
 const ensureUser = async ({ name, email, password, role }) => {
   const existing = await User.findOne({ email: email.toLowerCase().trim() });
   if (existing) {
     return { user: existing, created: false };
   }
-  // User.create() triggers the User pre('save') hook to hash the password with bcryptjs.
   const user = await User.create({ name, email, password, role });
   return { user, created: true };
 };
 
-/**
- * Safely seeds missing demo users, sample products, and historical orders
- * without deleting or overwriting existing database records (idempotent / safe to re-run).
- * Option `closeConnection`: kept true for CLI (`npm run seed`), set false in automated tests.
- */
+// Seed missing demo records safely so re-running never creates duplicates or deletes data.
 const seedDatabase = async ({ closeConnection = true } = {}) => {
-  // Connect to MongoDB using MONGO_URI.
   await connectDB();
 
-  // Create demo Admin and Customer accounts only if their email addresses are not already in MongoDB.
+  // Create demo Admin and Customer accounts if they do not exist yet.
   console.log('Ensuring demo Admin and Customer accounts exist...');
   const { user: adminUser, created: adminCreated } = await ensureUser({
     name: 'Aarav Verma (Admin)',
@@ -456,21 +453,20 @@ const seedDatabase = async ({ closeConnection = true } = {}) => {
     role: 'customer',
   });
 
-  // Loop through all 16 sample products and insert each one only if no product shares its name.
+  // Insert each sample product only if no product with the same name exists.
   console.log('Ensuring sustainable products exist...');
   const seededProducts = [];
   let productsCreated = 0;
   for (const item of sampleProducts) {
     let product = await Product.findOne({ name: item.name });
     if (!product) {
-      // Product.create() triggers Product.js pre('save') hook to compute `ecoScore`.
       product = await Product.create(item);
       productsCreated += 1;
     }
     seededProducts.push(product);
   }
 
-  // Add two example orders so the customer and admin order pages have demo data.
+  // Create two sample orders so order tracking pages have demo data.
   console.log('Ensuring sample historical orders exist...');
   const sampleOrders = [
     {
@@ -561,7 +557,7 @@ const seedDatabase = async ({ closeConnection = true } = {}) => {
     },
   ];
 
-  // Insert each sample order only if its unique orderId does not exist yet.
+  // Insert each sample order only if its orderId is not already saved.
   let ordersCreated = 0;
   for (const orderData of sampleOrders) {
     const existingOrder = await Order.findOne({ orderId: orderData.orderId });
@@ -577,7 +573,7 @@ const seedDatabase = async ({ closeConnection = true } = {}) => {
   console.log(`- Demo Customer (${customerUser.email}): ${customerCreated ? 'created' : 'already exists (preserved)'}`);
   console.log(`- Sample Orders created: ${ordersCreated}`);
 
-  // Close the MongoDB socket when run from CLI so the Node process can exit cleanly.
+  // Close MongoDB when run directly from the command line.
   if (closeConnection) {
     await mongoose.connection.close();
   }
@@ -591,8 +587,7 @@ const seedDatabase = async ({ closeConnection = true } = {}) => {
   };
 };
 
-// Only execute seedDatabase() automatically when run directly via `node seed/seedData.js` (`npm run seed`).
-// Automated tests in backend/tests/seed.test.js import seedDatabase without triggering an immediate CLI run.
+// Run seeding only when executed directly, not when imported by tests.
 if (require.main === module) {
   seedDatabase()
     .then(() => process.exit(0))

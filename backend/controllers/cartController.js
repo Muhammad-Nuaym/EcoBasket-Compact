@@ -1,26 +1,23 @@
-// Import the User model (each signed-in user's cart is stored inside User.cart).
+/*
+  Handles persistent shopping cart operations for logged-in users.
+
+  | Package / Module | Purpose |
+  | User             | Stores and updates each signed-in user's saved cart array. |
+  | Product          | Checks product existence and available stock before updating. |
+*/
 const User = require('../models/User');
-// Import the Product model to check live stock and existence before updating the cart.
 const Product = require('../models/Product');
 
-/**
- * Loads the user's cart from MongoDB, replaces each Product ID with live product details,
- * cleans up references to deleted products, and calculates line totals and overall subtotal.
- * Parameter `userId`: MongoDB _id of the authenticated user.
- * Return value: { items, subtotal, itemCount } matching what frontend CartContext expects.
- */
+// Load the user's cart with product details, remove deleted products, and compute totals.
 const formatCartResponse = async (userId) => {
-  // `.populate()` replaces each `cart.product` ObjectId with the selected fields from the Product collection.
   const user = await User.findById(userId).populate({
     path: 'cart.product',
     select: 'name price image category stock ecoBadge ecoScore material',
   });
 
-  // Return an empty cart structure if the user record cannot be found.
   if (!user) return { items: [], subtotal: 0, itemCount: 0 };
 
-  // If an admin deleted a product that was in this user's cart, `.populate()` sets `item.product` to null.
-  // Filter those stale entries out and save the cleaned cart back to MongoDB.
+  // Remove cart entries whose referenced product was deleted by an admin.
   const validItems = user.cart.filter((item) => item.product !== null);
   if (validItems.length !== user.cart.length) {
     user.cart = validItems.map((item) => ({
@@ -30,11 +27,10 @@ const formatCartResponse = async (userId) => {
     await user.save();
   }
 
-  // Accumulators for the total cart cost (in INR) and total number of units.
   let subtotal = 0;
   let itemCount = 0;
 
-  // Loop through every valid cart item to compute its line total (`price * quantity`) and update totals.
+  // Calculate each item's line total and overall cart totals.
   const items = validItems.map((item) => {
     const lineTotal = Number((item.product.price * item.quantity).toFixed(2));
     subtotal += lineTotal;
@@ -54,14 +50,9 @@ const formatCartResponse = async (userId) => {
   };
 };
 
-/**
- * @desc    Get current user's shopping cart
- * @route   GET /api/cart
- * @access  Private (called by CartContext.loadCart after login)
- */
+// Return the logged-in user's shopping cart (GET /api/cart).
 const getCart = async (req, res, next) => {
   try {
-    // Build the populated cart response for the user identified by `protect` middleware.
     const cartData = await formatCartResponse(req.user._id);
     return res.status(200).json({
       success: true,
@@ -72,19 +63,12 @@ const getCart = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Add a product to cart (or increment quantity if already present)
- * @route   POST /api/cart
- * @access  Private (called by CartContext.addToCart when logged in)
- */
+// Add a product to the cart or increase its quantity (POST /api/cart).
 const addToCart = async (req, res, next) => {
   try {
-    // Read productId and quantity (defaulting to 1) from the request body.
     const { productId, quantity = 1 } = req.body;
-    // Convert quantity to a Number so string inputs like "2" are handled properly.
     const qty = Number(quantity);
 
-    // Reject missing product IDs or invalid quantities less than 1.
     if (!productId || Number.isNaN(qty) || qty < 1) {
       return res.status(400).json({
         success: false,
@@ -92,7 +76,7 @@ const addToCart = async (req, res, next) => {
       });
     }
 
-    // Look up the product in MongoDB to verify it exists and check available stock.
+    // Verify the product exists and is in stock.
     const product = await Product.findById(productId);
     if (!product) {
       return res.status(404).json({
@@ -101,7 +85,6 @@ const addToCart = async (req, res, next) => {
       });
     }
 
-    // Prevent adding products that currently have 0 units in stock.
     if (product.stock < 1) {
       return res.status(400).json({
         success: false,
@@ -109,18 +92,15 @@ const addToCart = async (req, res, next) => {
       });
     }
 
-    // Load the user's document so we can inspect and update their `cart` array.
     const user = await User.findById(req.user._id);
-    // Find whether this product is already in the user's cart (`toString()` compares ObjectId vs string).
     const existingIndex = user.cart.findIndex(
       (item) => item.product.toString() === productId
     );
 
-    // Compute the resulting quantity whether incrementing an existing entry or adding a new one.
+    // Ensure the combined quantity does not exceed available stock.
     const nextQuantity =
       existingIndex > -1 ? user.cart[existingIndex].quantity + qty : qty;
 
-    // Stop if the combined quantity exceeds available inventory in MongoDB.
     if (nextQuantity > product.stock) {
       return res.status(400).json({
         success: false,
@@ -128,14 +108,13 @@ const addToCart = async (req, res, next) => {
       });
     }
 
-    // Update existing cart entry or push a new { product, quantity } item.
+    // Update the existing entry or append a new cart item.
     if (existingIndex > -1) {
       user.cart[existingIndex].quantity = nextQuantity;
     } else {
       user.cart.push({ product: productId, quantity: qty });
     }
 
-    // Save the updated User document and return the freshly populated cart totals.
     await user.save();
     const cartData = await formatCartResponse(req.user._id);
 
@@ -149,19 +128,13 @@ const addToCart = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Update quantity of a specific product in cart
- * @route   PUT /api/cart/:productId
- * @access  Private (called by CartPage quantity +/- buttons)
- */
+// Update the quantity of a cart item, or remove it if quantity is 0 (PUT /api/cart/:productId).
 const updateCartItem = async (req, res, next) => {
   try {
-    // Read the target product ID from the URL path and the desired quantity from req.body.
     const { productId } = req.params;
     const { quantity } = req.body;
     const qty = Number(quantity);
 
-    // Allow 0 (which removes the item) or positive numbers, but reject negative or non-numeric values.
     if (Number.isNaN(qty) || qty < 0) {
       return res.status(400).json({
         success: false,
@@ -169,13 +142,11 @@ const updateCartItem = async (req, res, next) => {
       });
     }
 
-    // Load the user and locate the product inside their saved cart array.
     const user = await User.findById(req.user._id);
     const itemIndex = user.cart.findIndex(
       (item) => item.product.toString() === productId
     );
 
-    // Return 404 if the user tries to update a product not in their cart.
     if (itemIndex === -1) {
       return res.status(404).json({
         success: false,
@@ -183,7 +154,7 @@ const updateCartItem = async (req, res, next) => {
       });
     }
 
-    // If quantity is 0, remove the item; otherwise verify live stock before setting the new quantity.
+    // Remove the item when quantity is 0; otherwise check stock first.
     if (qty === 0) {
       user.cart.splice(itemIndex, 1);
     } else {
@@ -203,7 +174,6 @@ const updateCartItem = async (req, res, next) => {
       user.cart[itemIndex].quantity = qty;
     }
 
-    // Save changes and return updated cart totals.
     await user.save();
     const cartData = await formatCartResponse(req.user._id);
 
@@ -217,17 +187,12 @@ const updateCartItem = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Remove a single product from cart
- * @route   DELETE /api/cart/:productId
- * @access  Private (called by CartPage "Remove" button)
- */
+// Remove a single product from the cart (DELETE /api/cart/:productId).
 const removeFromCart = async (req, res, next) => {
   try {
     const { productId } = req.params;
     const user = await User.findById(req.user._id);
 
-    // Keep every cart item except the one matching `productId`.
     user.cart = user.cart.filter(
       (item) => item.product.toString() !== productId
     );
@@ -245,15 +210,10 @@ const removeFromCart = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Clear entire shopping cart
- * @route   DELETE /api/cart
- * @access  Private (called by CartPage "Clear Cart" button)
- */
+// Empty the entire shopping cart (DELETE /api/cart).
 const clearCart = async (req, res, next) => {
   try {
     const user = await User.findById(req.user._id);
-    // Reset the cart array to empty and save to MongoDB.
     user.cart = [];
     await user.save();
 
@@ -267,7 +227,6 @@ const clearCart = async (req, res, next) => {
   }
 };
 
-// Export all cart handlers for backend/routes/cartRoutes.js.
 module.exports = {
   getCart,
   addToCart,

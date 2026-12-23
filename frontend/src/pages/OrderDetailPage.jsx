@@ -1,6 +1,15 @@
-// Import React hooks for loading a single order when the route `:id` changes.
+/*
+  Order detail page showing confirmation banner, tracking steps, address, totals, and history.
+
+  | Package / Hook | Purpose |
+  | useState       | Stores the loaded order, loading flag, and error message. |
+  | useEffect      | Fetches order details whenever the URL `:id` changes. |
+  | useParams      | Reads the order ID from `/orders/:id`. |
+  | useSearchParams | Detects `?confirmed=true` right after placing an order. |
+  | orderAPI       | Calls `GET /api/orders/:id`. |
+  | formatINR      | Formats prices and totals in Indian Rupees. |
+*/
 import { useEffect, useState } from 'react';
-// Import React Router hooks: useParams reads `:id`, useSearchParams checks `?confirmed=true` after checkout.
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -12,31 +21,24 @@ import {
   ShoppingBag,
   Package,
 } from 'lucide-react';
-// Import orderAPI.getById (GET /api/orders/:id).
 import { orderAPI } from '../services/api';
 import { formatINR } from '../utils/currency';
 import SafeImage from '../components/SafeImage';
 import { BotanicalSprig } from '../components/SectionDecor';
 
-// Fixed 5-stage fulfillment pipeline matching Order.js `ORDER_STATUSES`.
+// Five fulfillment stages matching Order.js ORDER_STATUSES.
 const STEPS = ['Placed', 'Confirmed', 'Processing', 'Shipped', 'Delivered'];
 
-/**
- * OrderDetailPage component (`/orders/:id`, protected route):
- * Shows the post-checkout confirmation banner (if `?confirmed=true`), 5-step progress tracker,
- * delivery address, COD payment/totals card, ordered item snapshots, and statusHistory timeline.
- */
 const OrderDetailPage = () => {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
-  // CheckoutPage navigates here with `?confirmed=true` immediately after placing an order.
   const isConfirmed = searchParams.get('confirmed') === 'true';
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Fetch the order from GET /api/orders/:id; backend verifies that req.user owns the order or is admin.
+  // Load the order details; backend checks that the viewer owns it or is an admin.
   useEffect(() => {
     orderAPI
       .getById(id)
@@ -64,9 +66,8 @@ const OrderDetailPage = () => {
     );
   }
 
-  // Normalize legacy 'Pending' order status to 'Placed' so older records map cleanly onto the 5-step tracker.
+  // Treat any legacy 'Pending' status as 'Placed' so it highlights step 1 cleanly.
   const normalizedStatus = order.status === 'Pending' ? 'Placed' : order.status;
-  // Find which step (0..4) is active so all steps up to and including it show a green checkmark.
   const currentStepIndex = Math.max(0, STEPS.indexOf(normalizedStatus));
   const statusClass = `status-${normalizedStatus.toLowerCase()}`;
 

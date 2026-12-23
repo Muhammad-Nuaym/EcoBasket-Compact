@@ -1,9 +1,13 @@
+/*
+  Shared sustainability highlights bar shown below Login and Register forms.
+
+  | Package / Module  | Purpose |
+  | lucide-react      | Displays leaf, globe, and heart icons. |
+  | SectionDecor      | Renders the top wave divider and side leaf decorations. |
+*/
 import { Leaf, Globe, Heart } from 'lucide-react';
 import { SectionWaveDivider, BotanicalSprig } from './SectionDecor';
 
-/**
- * AuthBenefitsStrip: shared bottom sustainability highlight bar shown on LoginPage and RegisterPage.
- */
 const AuthBenefitsStrip = () => {
   const items = [
     { Icon: Leaf, label: 'Sustainable Choices' },

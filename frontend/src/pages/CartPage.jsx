@@ -1,38 +1,35 @@
-// Import useState to display any quantity-update or stock errors right above the cart items.
+/*
+  Shopping cart page displaying items, quantity controls, shipping progress, and checkout button.
+
+  | Package / Hook | Purpose |
+  | useState       | Stores any stock-limit or update error message. |
+  | Link, useNavigate | Navigates to shop, product pages, login, or checkout. |
+  | useCart        | Reads cart items and calls update, remove, and clear actions. |
+  | useAuth        | Checks login status before opening checkout. |
+  | currency utils | Formats prices in INR and calculates shipping charges. |
+*/
 import { useState } from 'react';
-// Import Link and useNavigate to route to product details, shop, login, or checkout.
 import { Link, useNavigate } from 'react-router-dom';
-// Import cart and shipping icons.
 import { Trash2, ShoppingBag, ArrowRight, Plus, Minus, Truck } from 'lucide-react';
-// Import CartContext and AuthContext hooks.
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-// Import currency formatting and EcoBasket's shipping rule constants/helpers.
 import { formatINR, FREE_SHIPPING_THRESHOLD, getShippingCost } from '../utils/currency';
 import SafeImage from '../components/SafeImage';
 import { BotanicalSprig } from '../components/SectionDecor';
 
-/**
- * CartPage component (`/cart`):
- * Displays items currently in CartContext (guest localStorage or MongoDB), allows changing quantities
- * or removing items, shows progress toward ₹999 free shipping, and starts checkout.
- */
 const CartPage = () => {
   const { cart, cartLoading, updateQuantity, removeItem, clearCart } = useCart();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState('');
 
-  // Calculate shipping cost and order total matching the backend rule in orderController.js.
+  // Calculate subtotal, shipping fee, total, and free-shipping progress bar percentage.
   const subtotal = Number(cart.subtotal || 0);
   const shippingCost = getShippingCost(subtotal);
   const total = Number((subtotal + shippingCost).toFixed(2));
-  // Percentage (0–100) for the free-shipping progress bar.
   const freeShippingProgress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
 
-  /**
-   * Calls CartContext.updateQuantity and catches stock-limit or API errors to show above the cart.
-   */
+  // Update item quantity and display any stock error above the list.
   const handleQtyChange = async (productId, nextQty) => {
     setError('');
     try {
@@ -42,9 +39,7 @@ const CartPage = () => {
     }
   };
 
-  /**
-   * Proceeds to /checkout if logged in, or sends guests to /login with state so they return to /checkout afterward.
-   */
+  // Send guests to login first (and back to /checkout afterward), or open checkout directly.
   const handleCheckout = () => {
     if (!isAuthenticated) {
       navigate('/login', { state: { from: { pathname: '/checkout' } } });
@@ -53,7 +48,7 @@ const CartPage = () => {
     navigate('/checkout');
   };
 
-  // Show a loading message while CartContext fetches a signed-in user's cart from MongoDB.
+  // Show loading text while a logged-in user's cart loads from MongoDB.
   if (cartLoading) {
     return (
       <div className="container page-section">

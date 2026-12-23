@@ -1,18 +1,19 @@
-// Import Link for quick navigation to Orders, Cart, and Admin Dashboard.
+/*
+  Customer profile page showing account details, role badge, and quick action links.
+
+  | Package / Hook | Purpose |
+  | Link           | Navigates to Orders, Cart, and Admin Dashboard. |
+  | useAuth        | Reads user name, email, role, and logout function. |
+*/
 import { Link } from 'react-router-dom';
 import { User, Mail, Shield, Package, ShoppingCart, ShieldCheck, LogOut } from 'lucide-react';
-// Import useAuth to display the signed-in user's details and handle logout.
 import { useAuth } from '../context/AuthContext';
 import { BotanicalSprig } from '../components/SectionDecor';
 
-/**
- * ProfilePage component (`/profile`, protected route):
- * Displays the authenticated user's name, email, role badge, and action links.
- */
 const ProfilePage = () => {
   const { user, isAdmin, logout } = useAuth();
 
-  // Extract up to two uppercase initials (e.g., "Maya Nair" -> "MN") for the circular avatar badge.
+  // Build up to two uppercase initials for the profile avatar circle.
   const initials = (user?.name || 'E')
     .split(' ')
     .map((part) => part[0])

@@ -1,7 +1,15 @@
-// Import React hooks for managing admin tabs, API refreshes, product form state, and search filters.
+/*
+  Admin dashboard coordinating overview stats, product CRUD, and order management tabs.
+
+  | Package / Hook       | Purpose |
+  | useState             | Tracks active tab, stats, lists, search, and product form state. |
+  | useEffect            | Loads dashboard data on mount and when order filters change. |
+  | useCallback          | Keeps `fetchAllAdminData` stable for effect dependencies. |
+  | admin/product/orderAPI | Loads metrics and runs admin CRUD and status updates. |
+  | useToast             | Displays success or error popup feedback. |
+*/
 import { useEffect, useState, useCallback } from 'react';
 import { Plus } from 'lucide-react';
-// Import admin, product, and order API helpers from frontend/src/services/api.js.
 import { adminAPI, productAPI, orderAPI } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import BrandLogo from '../components/BrandLogo';
@@ -10,7 +18,7 @@ import AdminOverviewTab from '../components/admin/AdminOverviewTab';
 import AdminProductsTab from '../components/admin/AdminProductsTab';
 import AdminOrdersTab from '../components/admin/AdminOrdersTab';
 
-// Fixed list of the 8 valid product categories matching Product.js on the backend.
+// Allowed categories and order/payment statuses matching the backend schemas.
 const CATEGORIES = [
   'Personal Care',
   'Reusable Drinkware',
@@ -22,11 +30,10 @@ const CATEGORIES = [
   'Household Products',
 ];
 
-// Order status and COD payment status options matching Order.js enums.
 const ORDER_STATUSES = ['Placed', 'Confirmed', 'Processing', 'Shipped', 'Delivered'];
 const PAYMENT_STATUSES = ['Pending', 'Paid'];
 
-// Blank default object used to reset the product form whenever opening "Add New Product".
+// Default blank values used when opening the Add Product form.
 const EMPTY_FORM = {
   name: '',
   description: '',
@@ -46,15 +53,9 @@ const EMPTY_FORM = {
   lifecycleScore: 17,
 };
 
-/**
- * AdminDashboardPage component (`/admin`, admin-only protected route):
- * Coordinates the 3 admin tabs (Overview, Products & Inventory, Customer Orders)
- * using AdminOverviewTab, AdminProductsTab, and AdminOrdersTab.
- */
 const AdminDashboardPage = () => {
   const { showToast } = useToast();
 
-  // Active dashboard tab ('overview' | 'products' | 'orders').
   const [activeTab, setActiveTab] = useState('overview');
   const [stats, setStats] = useState(null);
   const [products, setProducts] = useState([]);
@@ -62,7 +63,7 @@ const AdminDashboardPage = () => {
   const [orderStatusFilter, setOrderStatusFilter] = useState('All');
   const [productSearch, setProductSearch] = useState('');
 
-  // Loading indicator and Add/Edit product form state (`editingId === null` means Create mode).
+  // editingId is null in Create mode and holds a product ID in Edit mode.
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);

@@ -1,7 +1,13 @@
-// Import Express and create a Router for order endpoints (mounted at /api/orders in server.js).
+/*
+  Routes for order endpoints (mounted at /api/orders).
+
+  | Package / Module   | Purpose |
+  | express            | Creates the modular route handler. |
+  | orderController    | Handles order creation, tracking, and admin updates. |
+  | protect, adminOnly | Verifies login and restricts management routes to admins. |
+*/
 const express = require('express');
 const router = express.Router();
-// Import customer and admin order handlers from orderController.js.
 const {
   createOrder,
   getMyOrders,
@@ -10,24 +16,21 @@ const {
   updateOrderStatus,
   updateOrderPaymentStatus,
 } = require('../controllers/orderController');
-// Import JWT verification (`protect`) and administrator guard (`adminOnly`).
 const { protect, adminOnly } = require('../middleware/authMiddleware');
 
-// Require a valid JWT login on all order routes (neither guests nor unauthenticated callers can access orders).
+// Require login for all order routes.
 router.use(protect);
 
-// Customer routes: place a new COD order and view the logged-in customer's own order history.
-// Note: '/my-orders' is placed before '/:id' so Express does not treat "my-orders" as an order ID.
+// Customer endpoints; keep /my-orders before /:id so it is not treated as an ID.
 router.post('/', createOrder);
 router.get('/my-orders', getMyOrders);
 
-// Admin-only routes: list all orders, update fulfillment progress, and mark COD cash as Paid.
+// Admin-only endpoints for managing all orders and COD payment status.
 router.get('/', adminOnly, getAllOrders);
 router.patch('/:id/status', adminOnly, updateOrderStatus);
 router.patch('/:id/payment-status', adminOnly, updateOrderPaymentStatus);
 
-// Shared customer/admin route: view one order (getOrderById checks that req.user owns the order or is admin).
+// Shared endpoint for the order owner or an admin to view one order.
 router.get('/:id', getOrderById);
 
-// Export the router so backend/server.js can mount it under /api/orders.
 module.exports = router;

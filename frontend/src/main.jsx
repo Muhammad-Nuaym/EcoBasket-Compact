@@ -1,13 +1,18 @@
-// Import React's StrictMode wrapper, which runs extra development checks to catch common bugs early.
+/*
+  React entry point that mounts the EcoBasket app into the browser DOM.
+
+  | Package / Module | Purpose |
+  | StrictMode       | Runs extra development checks to catch potential issues. |
+  | createRoot       | Attaches the React app to the `#root` element in `index.html`. |
+  | index.css        | Loads EcoBasket's global theme, layout, and component styles. |
+  | App              | Root component holding routes, providers, and page layout. |
+*/
 import { StrictMode } from 'react';
-// Import createRoot from react-dom/client to attach our React component tree to the browser DOM.
 import { createRoot } from 'react-dom/client';
-// Import the global stylesheet defining EcoBasket's Forest Green, Sage, and Warm Cream design system.
 import './index.css';
-// Import the root App component containing the router, context providers, and pages.
 import App from './App.jsx';
 
-// Find the <div id="root"> element in frontend/index.html and render our React application inside it.
+// Render the React application inside the <div id="root"> container.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />

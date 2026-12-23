@@ -1,15 +1,22 @@
-// Import React Router components to enable client-side navigation between pages without full browser reloads.
+/*
+  Root component connecting routing, global context providers, and page layouts.
+
+  | Package / Module                  | Purpose |
+  | BrowserRouter, Routes, Route      | Enables client-side navigation between pages. |
+  | ToastProvider                     | Shares temporary success and error popup messages. |
+  | AuthProvider                      | Shares login state, user info, and admin role checks. |
+  | CartProvider                      | Shares cart items and actions across pages. |
+  | Navbar, Footer                    | Persistent header and footer shown on every page. |
+  | ProtectedRoute                    | Blocks guests or non-admins from restricted pages. |
+*/
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-// Import our three shared Context Providers so login, cart, and toast state are available everywhere.
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { ToastProvider } from './context/ToastContext';
-// Import layout chrome (Navbar and Footer) and the ProtectedRoute guard component.
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 
-// Import every page screen rendered by the routes below.
 import HomePage from './pages/HomePage';
 import ShopPage from './pages/ShopPage';
 import ProductDetailsPage from './pages/ProductDetailsPage';
@@ -24,7 +31,7 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import AboutPage from './pages/AboutPage';
 import InfoPage from './pages/InfoPage';
 
-// Static content passed as props to InfoPage for the /privacy route, keeping JSX clean and data-driven.
+// Content passed as props to the reusable InfoPage for /privacy.
 const PRIVACY_SECTIONS = [
   {
     heading: 'Account & Cart Data',
@@ -36,7 +43,7 @@ const PRIVACY_SECTIONS = [
   },
 ];
 
-// Static content passed as props to InfoPage for the /terms route.
+// Content passed as props to the reusable InfoPage for /terms.
 const TERMS_SECTIONS = [
   {
     heading: 'Cash on Delivery & Pricing',
@@ -52,27 +59,22 @@ const TERMS_SECTIONS = [
   },
 ];
 
-/**
- * Root App component:
- * 1. Wraps the application in BrowserRouter so URL changes update React views.
- * 2. Nests Context Providers in dependency order (CartProvider sits inside AuthProvider because cart loading reads `isAuthenticated`).
- * 3. Renders the persistent Navbar, the active page inside <main>, and the persistent Footer.
- */
+// Wraps the app in the router and providers (CartProvider sits inside AuthProvider to read login state).
 function App() {
   return (
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
           <CartProvider>
-            {/* Full-height flex column keeps the Footer pushed to the bottom even on short pages. */}
+            {/* Full-height column keeps the footer at the bottom on short pages. */}
               <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
                 <Navbar />
                 <main style={{ flex: 1 }}>
                   <Routes>
-                    {/* Public routes accessible to all visitors without signing in. */}
+                    {/* Public routes available without signing in. */}
                     <Route path="/" element={<HomePage />} />
                     <Route path="/shop" element={<ShopPage />} />
-                    {/* `:id` is a dynamic URL parameter read by ProductDetailsPage using useParams(). */}
+                    {/* Dynamic :id parameter read via useParams() on the product page. */}
                     <Route path="/products/:id" element={<ProductDetailsPage />} />
                     <Route path="/cart" element={<CartPage />} />
                     <Route path="/about" element={<AboutPage />} />
@@ -99,7 +101,7 @@ function App() {
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/register" element={<RegisterPage />} />
 
-                    {/* Customer-protected routes: ProtectedRoute redirects unauthenticated users to /login. */}
+                    {/* Protected routes requiring a logged-in account. */}
                     <Route
                       path="/checkout"
                       element={
@@ -132,7 +134,7 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
-                    {/* Admin-only route: `adminOnly` ensures customers cannot open AdminDashboardPage. */}
+                    {/* Admin-only route restricted to accounts with role === 'admin'. */}
                     <Route
                       path="/admin"
                       element={

@@ -1,3 +1,9 @@
+/*
+  Global EcoBasket stylesheet.
+  Defines color, font, spacing, and shadow variables in `:root`, followed by
+  reusable components (buttons, badges, cards, forms, navbar, footer) and
+  responsive media queries for tablets and phones.
+*/
 :root {
   /* =========================================================
      Layer 1: EcoBasket Brand Primitives (Exact Approved Palette)

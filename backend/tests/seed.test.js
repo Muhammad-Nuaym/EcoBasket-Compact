@@ -1,23 +1,29 @@
-// Import Node's built-in test runner and strict assertions.
+/*
+  Tests that the seed script never deletes existing data and skips duplicates.
+
+  | Package / Module   | Purpose |
+  | node:test          | Runs unit tests using Node's built-in test runner. |
+  | node:assert/strict | Checks that seeding counts match expected values. |
+  | mongoose           | Temporarily replaces `connect` during the mock test. |
+  | User/Product/Order | Temporarily replaced with in-memory Maps for safe testing. |
+  | seedDatabase       | Function under test from `seed/seedData.js`. |
+*/
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-// Import Mongoose and the three core models so we can temporarily replace their DB methods with in-memory mocks.
 const mongoose = require('mongoose');
 const User = require('../models/User');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
-// Import seedDatabase() and sampleProducts from backend/seed/seedData.js.
 const { seedDatabase, sampleProducts } = require('../seed/seedData');
 
-// Test suite verifying that running `npm run seed` never deletes existing data and skips duplicates on re-run.
 describe('Non-destructive seed script', () => {
   it('inserts missing records without calling deleteMany and skips existing records on re-run', async () => {
-    // In-memory Maps simulating MongoDB collections during this isolated unit test.
+    // Use in-memory Maps to simulate MongoDB collections without touching real data.
     const users = new Map();
     const products = new Map();
     const orders = new Map();
 
-    // Save references to the real Mongoose methods so the `finally` block restores them afterward.
+    // Save real Mongoose methods so they can be restored after the test.
     const originals = {
       connect: mongoose.connect,
       userFindOne: User.findOne,
@@ -33,24 +39,22 @@ describe('Non-destructive seed script', () => {
 
     const originalMongoUri = process.env.MONGO_URI;
 
-    // Helper that fails the test immediately if seedDatabase() ever attempts to wipe a collection.
+    // Fail immediately if the seed script ever tries to wipe a collection.
     const failIfDeleteCalled = () => {
       throw new Error('deleteMany must never be called during safe seeding');
     };
 
     try {
       process.env.MONGO_URI = 'mongodb://127.0.0.1:27017/ecobasket';
-      // Mock mongoose.connect so the test runs fast without touching a real MongoDB server.
       mongoose.connect = async () => ({
         connection: { host: 'mock-atlas', name: 'ecobasket' },
       });
 
-      // Guard every model's deleteMany method.
       User.deleteMany = failIfDeleteCalled;
       Product.deleteMany = failIfDeleteCalled;
       Order.deleteMany = failIfDeleteCalled;
 
-      // Mock findOne and create for User, Product, and Order using the in-memory Maps.
+      // Simulate findOne and create using the in-memory Maps.
       User.findOne = async ({ email }) => users.get(email) || null;
       User.create = async (doc) => {
         const record = { _id: `user-${users.size + 1}`, ...doc };
@@ -72,21 +76,21 @@ describe('Non-destructive seed script', () => {
         return record;
       };
 
-      // First run against an empty store should create all demo records.
+      // First run should insert all demo accounts, products, and orders.
       const firstRun = await seedDatabase({ closeConnection: false });
       assert.equal(firstRun.adminCreated, true);
       assert.equal(firstRun.customerCreated, true);
       assert.equal(firstRun.productsCreated, sampleProducts.length);
       assert.equal(firstRun.ordersCreated, 2);
 
-      // Second run against the populated store should create 0 duplicate records.
+      // Second run should skip all existing records and create zero duplicates.
       const secondRun = await seedDatabase({ closeConnection: false });
       assert.equal(secondRun.adminCreated, false);
       assert.equal(secondRun.customerCreated, false);
       assert.equal(secondRun.productsCreated, 0);
       assert.equal(secondRun.ordersCreated, 0);
     } finally {
-      // Restore all original Mongoose methods and environment variables regardless of test outcome.
+      // Restore original Mongoose methods and environment variables.
       process.env.MONGO_URI = originalMongoUri;
       mongoose.connect = originals.connect;
       User.findOne = originals.userFindOne;

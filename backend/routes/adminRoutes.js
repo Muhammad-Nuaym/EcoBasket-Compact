@@ -1,13 +1,17 @@
-// Import Express and create a Router for admin dashboard endpoints (mounted at /api/admin in server.js).
+/*
+  Routes for admin dashboard endpoints (mounted at /api/admin).
+
+  | Package / Module   | Purpose |
+  | express            | Creates the modular route handler. |
+  | getAdminStats      | Returns dashboard counts, revenue, and recent orders. |
+  | protect, adminOnly | Ensures only logged-in admins can access these routes. |
+*/
 const express = require('express');
 const router = express.Router();
-// Import the dashboard statistics handler from orderController.js.
 const { getAdminStats } = require('../controllers/orderController');
-// Import JWT and admin-role middlewares.
 const { protect, adminOnly } = require('../middleware/authMiddleware');
 
-// Protected GET route returning counts, order-value total, low-stock alerts, and recent orders for admins only.
+// Get admin dashboard summary metrics.
 router.get('/stats', protect, adminOnly, getAdminStats);
 
-// Export the router so backend/server.js can mount it under /api/admin.
 module.exports = router;

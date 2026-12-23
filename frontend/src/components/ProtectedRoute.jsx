@@ -1,21 +1,20 @@
-// Import React Router guard tools: Navigate redirects users and useLocation records the page they tried to visit.
+/*
+  Route guard that protects logged-in and admin-only pages in React Router.
+
+  | Package / Hook | Purpose |
+  | Navigate       | Redirects unauthenticated visitors to `/login`. |
+  | useLocation    | Remembers the requested URL so login can return to it. |
+  | useAuth        | Reads login status, admin role, and session loading state. |
+*/
 import { Navigate, useLocation } from 'react-router-dom';
-// Import useAuth to read login status, admin role, and session verification loading state from AuthContext.
 import { useAuth } from '../context/AuthContext';
 
-/**
- * ProtectedRoute component: wraps private routes inside App.jsx to enforce frontend access control.
- * Props:
- * - children: the protected page component (e.g., <CheckoutPage /> or <AdminDashboardPage />).
- * - adminOnly (boolean, default false): when true, also blocks non-admin customers.
- * Note: Backend routes still enforce JWT and admin checks independently in authMiddleware.js.
- */
+// Blocks guests (and non-admins when adminOnly is true) from viewing protected pages.
 const ProtectedRoute = ({ children, adminOnly = false }) => {
   const { isAuthenticated, isAdmin, loading } = useAuth();
-  // Capture the current URL so LoginPage can send the user back here right after signing in.
   const location = useLocation();
 
-  // While AuthContext is verifying a saved token with /api/auth/profile, wait before redirecting.
+  // Wait while AuthContext verifies any saved JWT token.
   if (loading) {
     return (
       <div className="container page-section" style={{ textAlign: 'center' }}>
@@ -24,12 +23,12 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
     );
   }
 
-  // Redirect signed-out visitors to /login and pass `location` in router state so LoginPage knows where to return.
+  // Redirect signed-out visitors to /login and remember where they wanted to go.
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // If the route requires an admin and the logged-in user is a regular customer, show an access-denied card.
+  // Show an access-denied message if a customer opens an admin-only route.
   if (adminOnly && !isAdmin) {
     return (
       <div className="container page-section">
@@ -43,7 +42,6 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
     );
   }
 
-  // Both authentication and role checks passed, so render the protected page.
   return children;
 };
 

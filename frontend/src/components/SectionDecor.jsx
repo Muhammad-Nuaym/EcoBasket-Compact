@@ -1,15 +1,13 @@
-/**
- * SectionDecor: lightweight decorative SVG components used across EcoBasket pages
- * to create curved section dividers and subtle botanical leaf accents without extra image downloads.
- */
+/*
+  Reusable decorative SVG shapes for curved section dividers and leaf accents.
 
-/**
- * SectionWaveDivider: draws a curved SVG transition at the top edge of a colored page band.
- * Props:
- * - fill: background color of the section ABOVE the divider so the curve blends seamlessly.
- * - variant ('arch' | 'wave'): selects the SVG curve shape.
- * - flip (boolean): horizontally flips the curve when true.
- */
+  | Component          | Purpose |
+  | SectionWaveDivider | Draws a curved transition between colored page bands. |
+  | BotanicalSprig     | Adds a faint leaf stem along the left or right edge. |
+  | BotanicalWatermark | Adds a large low-opacity leaf outline on dark cards. |
+*/
+
+// Draws a curved top divider (props: fill, variant, flip).
 export const SectionWaveDivider = ({
   fill = '#F8F6EF',
   variant = 'arch',
@@ -32,12 +30,7 @@ export const SectionWaveDivider = ({
   );
 };
 
-/**
- * BotanicalSprig: renders a subtle decorative leaf stem along the left or right edge of sections and headers.
- * Props:
- * - side ('left' | 'right'): controls CSS positioning.
- * - tone ('sage' | 'light'): uses dark sage on light backgrounds or translucent white on dark green backgrounds.
- */
+// Draws a subtle decorative leaf stem along the side edge (props: side, tone, className).
 export const BotanicalSprig = ({
   side = 'left',
   tone = 'sage',
@@ -89,9 +82,7 @@ export const BotanicalSprig = ({
   );
 };
 
-/**
- * BotanicalWatermark: large low-opacity outline leaf placed inside dark-green cards (Login, Register).
- */
+// Draws a faint outline leaf watermark used on Login and Register dark panels.
 export const BotanicalWatermark = ({ className = '' }) => {
   return (
     <svg

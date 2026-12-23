@@ -1,41 +1,37 @@
-// Import useState to track loading state while adding an item to the cart.
+/*
+  Reusable product card showing image, Eco Score, price, stock, and Add to Cart button.
+
+  | Package / Hook | Purpose |
+  | useState       | Disables the Add button while a cart request is running. |
+  | Link           | Navigates to the product details page. |
+  | useCart        | Adds one unit of the product to the cart. |
+  | useToast       | Shows success or error popup feedback. |
+  | formatINR      | Formats product prices in Indian Rupees. |
+  | SafeImage      | Displays a fallback photo if the product image fails to load. |
+*/
 import { useState } from 'react';
-// Import Link to navigate to the individual ProductDetailsPage when clicking the image or title.
 import { Link } from 'react-router-dom';
-// Import icons for rating stars, cart, and Eco Score leaf.
 import { Star, ShoppingCart, Leaf } from 'lucide-react';
-// Import shared Context hooks for cart updates and toast messages.
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
-// Import currency formatter (`₹`) from frontend/src/utils/currency.js.
 import { formatINR } from '../utils/currency';
-// Import SafeImage so broken product images fall back cleanly to a local image.
 import SafeImage from './SafeImage';
 
-/**
- * ProductCard component: reusable product tile rendered on HomePage, ShopPage, and ProductDetailsPage.
- * Prop `product`: a Product document fetched from MongoDB via GET /api/products.
- */
 const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
   const { showToast } = useToast();
-  // Prevents double-clicking "Add to Cart" while an API request is in flight.
   const [adding, setAdding] = useState(false);
 
-  // Only render a crossed-out original price if the product carries a valid higher originalPrice.
+  // Show crossed-out price and star rating only when real data is present.
   const hasOriginalPrice =
     typeof product.originalPrice === 'number' && product.originalPrice > product.price;
-  // Only show rating stars when the product actually has customer reviews recorded.
   const hasRealRating =
     typeof product.rating === 'number' &&
     product.rating > 0 &&
     typeof product.numReviews === 'number' &&
     product.numReviews > 0;
 
-  /**
-   * Adds 1 unit of this product to the cart (MongoDB if logged in, localStorage if guest)
-   * and shows a success or stock-limit error toast.
-   */
+  // Add 1 unit to the cart and display a toast notification.
   const handleAdd = async () => {
     setAdding(true);
     try {

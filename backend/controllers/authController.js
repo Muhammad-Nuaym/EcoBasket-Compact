@@ -1,14 +1,14 @@
-// Import jsonwebtoken to create signed JWT (JSON Web Token) session tokens after registration or login.
+/*
+  Handles user registration, login, and profile retrieval.
+
+  | Package / Module | Purpose |
+  | jsonwebtoken     | Creates signed JWT tokens for logged-in users. |
+  | User             | Queries and creates user accounts in MongoDB. |
+*/
 const jwt = require('jsonwebtoken');
-// Import the User Mongoose model to query and create user records in MongoDB.
 const User = require('../models/User');
 
-/**
- * Generates a signed JWT containing the user's MongoDB _id and role.
- * Parameter `user`: the saved Mongoose User document.
- * Return value: a signed JWT string that expires after JWT_EXPIRES_IN (default 7 days).
- * Connected to: backend/middleware/authMiddleware.js, which later verifies this token on protected routes.
- */
+// Create a signed JWT containing the user's ID and role.
 const generateToken = (user) => {
   return jwt.sign(
     { id: user._id, role: user.role },
@@ -17,9 +17,7 @@ const generateToken = (user) => {
   );
 };
 
-/**
- * Picks only safe public fields from a User document so the password hash is never sent to the browser.
- */
+// Return only safe user fields so password hashes are never exposed.
 const formatUserSummary = (user) => ({
   _id: user._id,
   name: user.name,
@@ -27,9 +25,7 @@ const formatUserSummary = (user) => ({
   role: user.role,
 });
 
-/**
- * Sends a standardized authentication JSON response containing public user details and a signed JWT.
- */
+// Send a standard authentication response with the user summary and JWT token.
 const sendAuthResponse = (res, statusCode, message, user) => {
   const token = generateToken(user);
   return res.status(statusCode).json({
@@ -42,17 +38,11 @@ const sendAuthResponse = (res, statusCode, message, user) => {
   });
 };
 
-/**
- * @desc    Register a new customer account
- * @route   POST /api/auth/register
- * @access  Public (called by frontend RegisterPage via AuthContext.register)
- */
+// Register a new customer account (POST /api/auth/register).
 const registerUser = async (req, res, next) => {
   try {
-    // Extract form fields sent by the React registration form in the JSON request body.
     const { name, email, password } = req.body;
 
-    // Validate that all three required fields were provided.
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -60,7 +50,6 @@ const registerUser = async (req, res, next) => {
       });
     }
 
-    // Enforce minimum password length before creating the account (matches User schema minlength: 6).
     if (password.length < 6) {
       return res.status(400).json({
         success: false,
@@ -68,10 +57,9 @@ const registerUser = async (req, res, next) => {
       });
     }
 
-    // Standardize email to lowercase without extra spaces so 'User@Mail.com' and 'user@mail.com' match.
+    // Standardize email so duplicates are caught regardless of letter casing.
     const normalizedEmail = email.toLowerCase().trim();
 
-    // Query MongoDB to see if an account already uses this email address.
     const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(400).json({
@@ -80,8 +68,7 @@ const registerUser = async (req, res, next) => {
       });
     }
 
-    // Create the new user in MongoDB; User.js pre('save') hook hashes `password` automatically.
-    // Always force role to 'customer' so public sign-up requests cannot grant themselves 'admin' access.
+    // Always assign the customer role on public registration; password hashes via pre-save hook.
     const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,
@@ -89,25 +76,17 @@ const registerUser = async (req, res, next) => {
       role: 'customer',
     });
 
-    // Send HTTP 201 Created with safe user fields and a fresh JWT token.
     return sendAuthResponse(res, 201, 'Account registered successfully.', user);
   } catch (error) {
-    // Forward unexpected Mongoose validation or database errors to errorMiddleware.js.
     next(error);
   }
 };
 
-/**
- * @desc    Authenticate user and return JWT token
- * @route   POST /api/auth/login
- * @access  Public (called by frontend LoginPage via AuthContext.login)
- */
+// Verify login credentials and return a JWT token (POST /api/auth/login).
 const loginUser = async (req, res, next) => {
   try {
-    // Extract login credentials from the JSON request body.
     const { email, password } = req.body;
 
-    // Require both email and password before querying MongoDB.
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -115,13 +94,11 @@ const loginUser = async (req, res, next) => {
       });
     }
 
-    // Normalize email to match how it was saved in MongoDB.
     const normalizedEmail = email.toLowerCase().trim();
 
-    // Query the user and explicitly include `.select('+password')` because User schema hides `password` by default.
+    // Explicitly select password because the User schema hides it by default.
     const user = await User.findOne({ email: normalizedEmail }).select('+password');
 
-    // Return 401 Unauthorized with a generic message (do not reveal whether the email or password was wrong).
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -129,7 +106,7 @@ const loginUser = async (req, res, next) => {
       });
     }
 
-    // Verify the entered password against the stored bcrypt hash using the instance method on User.js.
+    // Compare the entered password with the stored bcrypt hash.
     const isPasswordMatch = await user.matchPassword(password);
     if (!isPasswordMatch) {
       return res.status(401).json({
@@ -138,21 +115,14 @@ const loginUser = async (req, res, next) => {
       });
     }
 
-    // Return HTTP 200 OK with safe public user details and a fresh JWT token.
     return sendAuthResponse(res, 200, 'Logged in successfully.', user);
   } catch (error) {
-    // Forward any unexpected error to the centralized error handler.
     next(error);
   }
 };
 
-/**
- * @desc    Get currently logged-in user's profile
- * @route   GET /api/auth/profile
- * @access  Private (requires `protect` middleware; called by AuthContext on startup to verify saved token)
- */
+// Return the currently logged-in user's profile (GET /api/auth/profile).
 const getUserProfile = async (req, res) => {
-  // req.user was already loaded from MongoDB by `protect` middleware in authMiddleware.js.
   return res.status(200).json({
     success: true,
     data: {
@@ -162,7 +132,6 @@ const getUserProfile = async (req, res) => {
   });
 };
 
-// Export all auth controller handlers for backend/routes/authRoutes.js.
 module.exports = {
   registerUser,
   loginUser,

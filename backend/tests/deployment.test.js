@@ -1,19 +1,23 @@
-// Import Node's built-in test runner (`describe`, `it`, `before`, `after`) and strict assertion helpers.
+/*
+  Tests health endpoints, CORS origin rules, and 404 responses without MongoDB.
+
+  | Package / Module   | Purpose |
+  | node:test          | Runs test suites using Node's built-in test runner. |
+  | node:assert/strict | Checks that actual responses match expected values. |
+  | node:http          | Starts the Express app on a temporary local port. |
+  | app                | Imports the configured Express server from `server.js`. |
+*/
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-// Import Node's built-in http module to run our Express app on a temporary local port for testing.
 const http = require('node:http');
-// Import the Express app without starting server.js's main listener (thanks to `if (require.main === module)`).
 const app = require('../server');
 
-// Test suite verifying root/health endpoints, CORS origin filtering, and 404 JSON formatting without needing MongoDB.
 describe('Backend deployment readiness', () => {
   let server;
   let baseUrl;
-  // Save original CLIENT_URL so we can restore it cleanly after the test finishes.
   const originalClientUrl = process.env.CLIENT_URL;
 
-  // Hook running once before all tests in this suite: configures test origins and binds Express to port 0 (random free port).
+  // Start the app on a random free port with sample allowed frontend URLs.
   before(async () => {
     process.env.CLIENT_URL = 'https://ecobasket-app.vercel.app/, https://preview.vercel.app';
     server = http.createServer(app);
@@ -22,7 +26,7 @@ describe('Backend deployment readiness', () => {
     baseUrl = `http://127.0.0.1:${port}`;
   });
 
-  // Hook running once after tests finish: restores CLIENT_URL and closes the temporary HTTP server.
+  // Restore CLIENT_URL and stop the temporary server after tests finish.
   after(async () => {
     process.env.CLIENT_URL = originalClientUrl;
     await new Promise((resolve) => server.close(resolve));
@@ -42,7 +46,6 @@ describe('Backend deployment readiness', () => {
   });
 
   it('allows configured comma-separated CORS origins and blocks unconfigured ones', async () => {
-    // Allowed origin #1 (note trailing slash in CLIENT_URL should still match cleanly).
     const allowedRes = await fetch(`${baseUrl}/api/health`, {
       headers: { Origin: 'https://ecobasket-app.vercel.app' },
     });
@@ -51,7 +54,6 @@ describe('Backend deployment readiness', () => {
       'https://ecobasket-app.vercel.app'
     );
 
-    // Allowed origin #2 from the comma-separated list.
     const secondAllowedRes = await fetch(`${baseUrl}/api/health`, {
       headers: { Origin: 'https://preview.vercel.app' },
     });
@@ -60,7 +62,6 @@ describe('Backend deployment readiness', () => {
       'https://preview.vercel.app'
     );
 
-    // Unlisted origin should NOT receive an Access-Control-Allow-Origin header.
     const blockedRes = await fetch(`${baseUrl}/api/health`, {
       headers: { Origin: 'https://evil.example.com' },
     });

@@ -1,14 +1,19 @@
-// Import Node's built-in crypto module to generate random hex codes for human-readable order IDs.
+/*
+  Handles Cash on Delivery orders, status updates, and admin dashboard statistics.
+
+  | Package / Module | Purpose |
+  | crypto           | Generates random codes for readable order IDs. |
+  | Order            | Saves and queries customer orders and status enums. |
+  | Product          | Checks live prices/stock and reduces inventory after checkout. |
+  | User             | Reads and clears the customer's cart after order placement. |
+*/
 const crypto = require('crypto');
-// Import Order model and allowed status/payment enums defined in backend/models/Order.js.
 const Order = require('../models/Order');
 const { ORDER_STATUSES, PAYMENT_STATUSES } = require('../models/Order');
-// Import Product model to check live stock, read authoritative prices, and decrement stock on checkout.
 const Product = require('../models/Product');
-// Import User model to load and clear the customer's saved shopping cart after order placement.
 const User = require('../models/User');
 
-// List of mandatory shipping address keys checked before an order can be placed.
+// Delivery address fields required to place an order.
 const REQUIRED_ADDRESS_FIELDS = [
   'fullName',
   'phone',
@@ -18,27 +23,19 @@ const REQUIRED_ADDRESS_FIELDS = [
   'postalCode',
 ];
 
-/**
- * Generates a unique, human-readable order ID like ECO-2026-A3F9B2
- * using the current year and 3 random bytes (6 uppercase hex characters).
- */
+// Generate a readable order ID such as ECO-2026-A3F9B2.
 const generateOrderId = () => {
   const year = new Date().getFullYear();
   const randomCode = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `ECO-${year}-${randomCode}`;
 };
 
-/**
- * @desc    Place a new Cash on Delivery (COD) order
- * @route   POST /api/orders
- * @access  Private (called by CheckoutPage.jsx when the user clicks "Place Order")
- */
+// Create a new Cash on Delivery order (POST /api/orders).
 const createOrder = async (req, res, next) => {
   try {
-    // Extract delivery address, payment method, and optional fallback items from the request body.
     const { shippingAddress, paymentMethod, items: bodyItems } = req.body;
 
-    // Enforce Cash on Delivery (COD) as the only accepted payment method on the backend as well as the UI.
+    // Allow only Cash on Delivery (COD) orders.
     if (paymentMethod !== undefined && String(paymentMethod).trim().toUpperCase() !== 'COD') {
       return res.status(400).json({
         success: false,
@@ -46,7 +43,7 @@ const createOrder = async (req, res, next) => {
       });
     }
 
-    // Check that shippingAddress exists and every required address field has a non-empty value.
+    // Ensure all mandatory shipping address fields are filled in.
     const hasMissingAddress =
       !shippingAddress ||
       REQUIRED_ADDRESS_FIELDS.some((field) => !shippingAddress[field]);
@@ -58,10 +55,9 @@ const createOrder = async (req, res, next) => {
       });
     }
 
-    // Load the logged-in user's saved cart from MongoDB (populated with product refs).
+    // Use the saved database cart first, falling back to request items only if it is empty.
     const user = await User.findById(req.user._id).populate('cart.product');
 
-    // Prefer the database cart; fall back to request body items only if the DB cart is empty (useful for API clients/tests).
     let sourceItems = [];
     if (user.cart && user.cart.length > 0) {
       sourceItems = user.cart
@@ -77,7 +73,6 @@ const createOrder = async (req, res, next) => {
       }));
     }
 
-    // Reject checkout if there are no items to order.
     if (sourceItems.length === 0) {
       return res.status(400).json({
         success: false,
@@ -85,12 +80,10 @@ const createOrder = async (req, res, next) => {
       });
     }
 
-    // Build order line-item snapshots from live MongoDB product records.
-    // Checking stock and reading prices on the server ensures tampered browser requests cannot alter prices.
+    // Validate stock and read real prices from the database so client requests cannot alter totals.
     const orderItems = [];
     let subtotal = 0;
 
-    // Loop sequentially through each requested item to verify existence, integer quantity, and available stock.
     for (const entry of sourceItems) {
       const product = await Product.findById(entry.productId);
       if (!product) {
@@ -114,7 +107,7 @@ const createOrder = async (req, res, next) => {
         });
       }
 
-      // Save a snapshot of product name, image, and price so future product edits never alter past orders.
+      // Store a snapshot of product details inside the order record.
       orderItems.push({
         product: product._id,
         name: product.name,
@@ -126,12 +119,12 @@ const createOrder = async (req, res, next) => {
       subtotal += product.price * entry.quantity;
     }
 
-    // Round subtotal to 2 decimal places and apply EcoBasket's shipping rule: free at ₹999+, otherwise ₹49.
+    // Apply free shipping for orders of ₹999 or more; otherwise charge ₹49.
     subtotal = Number(subtotal.toFixed(2));
     const shippingCost = subtotal >= 999 ? 0 : 49;
     const totalAmount = Number((subtotal + shippingCost).toFixed(2));
 
-    // Create the Order document in MongoDB with initial fulfillment status 'Placed' and COD paymentStatus 'Pending'.
+    // Save the order with initial status 'Placed' and payment status 'Pending'.
     const order = await Order.create({
       orderId: generateOrderId(),
       user: req.user._id,
@@ -162,14 +155,14 @@ const createOrder = async (req, res, next) => {
       ],
     });
 
-    // Reduce product stock using MongoDB's atomic $inc operator only after the order is saved.
+    // Reduce product inventory using MongoDB's $inc operator.
     for (const item of orderItems) {
       await Product.findByIdAndUpdate(item.product, {
         $inc: { stock: -item.quantity },
       });
     }
 
-    // Empty the customer's saved database cart now that the order has been placed.
+    // Clear the customer's cart after the order succeeds.
     user.cart = [];
     await user.save();
 
@@ -183,14 +176,9 @@ const createOrder = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get logged-in customer's previous orders (newest first)
- * @route   GET /api/orders/my-orders
- * @access  Private (used by OrdersPage.jsx)
- */
+// Return the logged-in customer's order history, newest first (GET /api/orders/my-orders).
 const getMyOrders = async (req, res, next) => {
   try {
-    // Query only orders belonging to req.user._id and sort descending by creation date.
     const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 });
     return res.status(200).json({
       success: true,
@@ -202,18 +190,13 @@ const getMyOrders = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get single order details by Mongo _id or human-readable orderId (e.g., ECO-2026-104A2B)
- * @route   GET /api/orders/:id
- * @access  Private (Owner or Admin; used by OrderDetailPage.jsx)
- */
+// Fetch one order by MongoDB _id or readable orderId (GET /api/orders/:id).
 const getOrderById = async (req, res, next) => {
   try {
     const { id } = req.params;
-    // Check whether the URL parameter looks like a 24-character hex MongoDB ObjectId.
+    // Match either a 24-character hex ObjectId or a readable ECO-YYYY-XXXXXX ID.
     const isObjectId = /^[0-9a-fA-F]{24}$/.test(id);
 
-    // Search by _id if it is an ObjectId, otherwise search by the readable orderId field.
     const order = isObjectId
       ? await Order.findById(id).populate('user', 'name email')
       : await Order.findOne({ orderId: id }).populate('user', 'name email');
@@ -225,7 +208,7 @@ const getOrderById = async (req, res, next) => {
       });
     }
 
-    // Authorization check: only the customer who placed the order or an admin may view its details.
+    // Allow only the order owner or an admin to view this order.
     const orderOwnerId = order.user._id ? order.user._id.toString() : order.user.toString();
     if (orderOwnerId !== req.user._id.toString() && req.user.role !== 'admin') {
       return res.status(403).json({
@@ -243,21 +226,15 @@ const getOrderById = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get all customer orders across the store with optional status filter
- * @route   GET /api/orders
- * @access  Private/Admin (used by AdminDashboardPage.jsx Orders tab)
- */
+// Return all orders for the admin panel with optional status filtering (GET /api/orders).
 const getAllOrders = async (req, res, next) => {
   try {
     const { status } = req.query;
     const filter = {};
-    // Apply status filter only when a specific status (not 'All') is selected.
     if (status && status !== 'All') {
       filter.status = status;
     }
 
-    // Load matching orders with customer name/email populated, newest first.
     const orders = await Order.find(filter)
       .populate('user', 'name email')
       .sort({ createdAt: -1 });
@@ -272,17 +249,11 @@ const getAllOrders = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Update order fulfillment status (Admin only)
- *          Does not automatically mark COD payment as Paid.
- * @route   PATCH /api/orders/:id/status
- * @access  Private/Admin (used by AdminDashboardPage.jsx)
- */
+// Update an order's fulfillment status without changing COD payment status (PATCH /api/orders/:id/status).
 const updateOrderStatus = async (req, res, next) => {
   try {
     const { status, note } = req.body;
 
-    // Validate against the 5 allowed fulfillment statuses from Order.js.
     if (!ORDER_STATUSES.includes(status)) {
       return res.status(400).json({
         success: false,
@@ -298,10 +269,8 @@ const updateOrderStatus = async (req, res, next) => {
       });
     }
 
-    // Update order fulfillment status only; COD cash collection is tracked separately
-    // via `updateOrderPaymentStatus` so marking an order Delivered does not assume cash was collected.
+    // Update status and append a timeline entry for customer tracking.
     order.status = status;
-    // Append an entry to statusHistory so customers see a full timeline on OrderDetailPage.
     order.statusHistory.push({
       status,
       updatedAt: new Date(),
@@ -320,16 +289,11 @@ const updateOrderStatus = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Update COD payment status after cash collection (Admin only)
- * @route   PATCH /api/orders/:id/payment-status
- * @access  Private/Admin (used by AdminDashboardPage.jsx "Mark Cash Collected" button/dropdown)
- */
+// Update COD cash collection status separately from delivery status (PATCH /api/orders/:id/payment-status).
 const updateOrderPaymentStatus = async (req, res, next) => {
   try {
     const { paymentStatus, note } = req.body;
 
-    // Allow only 'Pending' or 'Paid'.
     if (!PAYMENT_STATUSES.includes(paymentStatus)) {
       return res.status(400).json({
         success: false,
@@ -345,7 +309,6 @@ const updateOrderPaymentStatus = async (req, res, next) => {
       });
     }
 
-    // Update paymentStatus and record the event in statusHistory.
     order.paymentStatus = paymentStatus;
     order.statusHistory.push({
       status: order.status,
@@ -365,14 +328,10 @@ const updateOrderPaymentStatus = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get admin dashboard summary metrics, low-stock items, status counts, and recent orders
- * @route   GET /api/admin/stats
- * @access  Private/Admin (mounted in adminRoutes.js; called by AdminDashboardPage.jsx)
- */
+// Gather summary counts, revenue, low-stock items, and recent orders for admins (GET /api/admin/stats).
 const getAdminStats = async (req, res, next) => {
   try {
-    // Run independent database queries in parallel for fast dashboard loading.
+    // Run all independent dashboard queries in parallel for faster response times.
     const [
       totalProducts,
       totalUsers,
@@ -384,21 +343,18 @@ const getAdminStats = async (req, res, next) => {
       Product.countDocuments(),
       User.countDocuments(),
       Order.countDocuments(),
-      // Up to 8 products whose stock is 10 or less, sorted lowest stock first.
       Product.find({ stock: { $lte: 10 } })
         .select('name category stock price')
         .sort({ stock: 1 })
         .limit(8),
-      // Read order status and totalAmount to compute dashboard totals in plain JavaScript.
       Order.find().select('status totalAmount'),
-      // Load the 5 most recent orders with customer names for the dashboard snapshot table.
       Order.find()
         .populate('user', 'name email')
         .sort({ createdAt: -1 })
         .limit(5),
     ]);
 
-    // Initialize every order status to 0 so all 5 stages always appear cleanly in the UI.
+    // Count orders per fulfillment stage and sum total order value.
     const statusCounts = {
       Placed: 0,
       Confirmed: 0,
@@ -434,7 +390,6 @@ const getAdminStats = async (req, res, next) => {
   }
 };
 
-// Export order and admin stat handlers for orderRoutes.js and adminRoutes.js.
 module.exports = {
   createOrder,
   getMyOrders,

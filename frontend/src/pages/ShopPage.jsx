@@ -1,34 +1,31 @@
-// Import React hooks for state, lifecycle effects, and memoized API callbacks.
+/*
+  Product catalogue page with search, category, price, Eco Score, stock, and sort filters.
+
+  | Package / Hook  | Purpose |
+  | useState        | Tracks products, categories, active filters, and mobile drawer state. |
+  | useEffect       | Syncs URL query params, loads categories, and debounces product fetches. |
+  | useCallback     | Keeps `fetchProducts` stable so requests only re-run on filter changes. |
+  | useSearchParams | Reads and updates `?category=` and `?search=` in the browser URL. |
+  | productAPI      | Fetches filtered products and category counts from MongoDB. |
+  | ProductCard     | Renders each product in the responsive grid. |
+*/
 import { useEffect, useState, useCallback } from 'react';
-// Import useSearchParams to read/write URL query strings (?category=...&search=...).
 import { useSearchParams } from 'react-router-dom';
-// Import filter, search, and empty-state icons.
 import { Search, SlidersHorizontal, RotateCcw, ChevronDown, PackageSearch } from 'lucide-react';
-// Import productAPI (GET /api/products and GET /api/products/categories).
 import { productAPI } from '../services/api';
-// Import reusable product tile and decorative sprig.
 import ProductCard from '../components/ProductCard';
 import { BotanicalSprig } from '../components/SectionDecor';
 
-/**
- * ShopPage component (`/shop`):
- * Full product catalogue with keyword search, category chips, price range, minimum Eco Score,
- * in-stock filter, sort dropdown, and URL synchronization so filtered links can be shared.
- */
 const ShopPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Products returned by MongoDB matching the active filters.
   const [products, setProducts] = useState([]);
-  // Category names and item counts displayed in the left sidebar.
   const [categories, setCategories] = useState([]);
-  // Loading skeleton state and API error banner message.
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  // Controls whether the filter sidebar is expanded on mobile screens.
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  // Filter states; search and category initialize from URL query parameters if present.
+  // Initialize search and category filters from URL query parameters if provided.
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [category, setCategory] = useState(searchParams.get('category') || 'All');
   const [minPrice, setMinPrice] = useState('');
@@ -37,7 +34,7 @@ const ShopPage = () => {
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sort, setSort] = useState('featured');
 
-  // Keep filter state updated when the user clicks a Navbar category link or submits a Navbar search while already on /shop.
+  // Update filters when navigating from Navbar links while already on /shop.
   useEffect(() => {
     const paramCat = searchParams.get('category');
     const paramSearch = searchParams.get('search');
@@ -45,7 +42,7 @@ const ShopPage = () => {
     if (paramSearch !== null) setSearch(paramSearch);
   }, [searchParams]);
 
-  // Load the 8 categories with counts once when ShopPage mounts.
+  // Load category names and counts once on mount.
   useEffect(() => {
     productAPI
       .getCategories()
@@ -53,10 +50,7 @@ const ShopPage = () => {
       .catch(() => {});
   }, []);
 
-  /**
-   * Builds query parameters from active filters and calls GET /api/products.
-   * Memoized with useCallback so the debounced useEffect only runs when a filter value changes.
-   */
+  // Build query params from active filters and fetch matching products.
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -78,7 +72,7 @@ const ShopPage = () => {
     }
   }, [search, category, minPrice, maxPrice, minEcoScore, inStockOnly, sort]);
 
-  // Debounce API calls by 200ms so typing in search or price boxes does not send a request on every keystroke.
+  // Wait 200ms after typing stops before calling the API (debouncing).
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchProducts();
@@ -86,9 +80,7 @@ const ShopPage = () => {
     return () => clearTimeout(timer);
   }, [fetchProducts]);
 
-  /**
-   * Updates both React `category` state and the browser URL query string when clicking a category chip.
-   */
+  // Update both React state and the URL query string when choosing a category.
   const handleCategorySelect = (nextCategory) => {
     setCategory(nextCategory);
     const nextParams = new URLSearchParams(searchParams);
@@ -100,9 +92,7 @@ const ShopPage = () => {
     setSearchParams(nextParams);
   };
 
-  /**
-   * Clears all filters back to defaults and removes query parameters from the URL.
-   */
+  // Reset all filter controls and clear query parameters from the URL.
   const resetFilters = () => {
     setSearch('');
     setCategory('All');
@@ -114,7 +104,7 @@ const ShopPage = () => {
     setSearchParams({});
   };
 
-  // Used to show or hide the "Clear" button in the sidebar header.
+  // Determine whether to display the Clear filters button.
   const hasActiveFilters =
     search.trim() !== '' ||
     category !== 'All' ||
@@ -123,7 +113,7 @@ const ShopPage = () => {
     minEcoScore !== '' ||
     inStockOnly;
 
-  // Total product count across all categories displayed beside "All Categories".
+  // Sum counts across all categories for the "All Categories" chip.
   const totalCategoryCount = categories.reduce((sum, c) => sum + (c.count || 0), 0);
 
   return (

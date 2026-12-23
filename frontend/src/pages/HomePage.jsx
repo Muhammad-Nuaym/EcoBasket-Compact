@@ -1,8 +1,15 @@
-// Import React hooks: useEffect runs API requests/timers after mount; useState stores page data and UI states.
+/*
+  Home page featuring the hero carousel, categories, featured products, and promo sections.
+
+  | Package / Hook | Purpose |
+  | useState       | Stores featured products, categories, loading state, and active slide. |
+  | useEffect      | Fetches homepage data and auto-advances the hero carousel. |
+  | productAPI     | Loads featured products and category counts from MongoDB. |
+  | ProductCard    | Renders each featured product card. |
+  | useToast       | Shows an error toast if the initial API load fails. |
+*/
 import { useEffect, useState } from 'react';
-// Import Link for client-side navigation.
 import { Link } from 'react-router-dom';
-// Import UI icons from lucide-react.
 import {
   ArrowRight,
   ChevronLeft,
@@ -13,16 +20,13 @@ import {
   ShieldCheck,
   ShoppingBag,
 } from 'lucide-react';
-// Import product API helpers from frontend/src/services/api.js.
 import { productAPI } from '../services/api';
-// Import Context hook for toast notifications.
 import { useToast } from '../context/ToastContext';
-// Import reusable UI components.
 import ProductCard from '../components/ProductCard';
 import SafeImage from '../components/SafeImage';
 import { SectionWaveDivider, BotanicalSprig } from '../components/SectionDecor';
 
-// Lookup map matching each of the 8 database categories to a local cover photograph in public/images/.
+// Maps each product category name to its cover photo in public/images.
 const CATEGORY_META = {
   'Personal Care': { image: '/images/bamboo-toothbrush.jpg' },
   'Reusable Drinkware': { image: '/images/steel-bottle.jpg' },
@@ -34,7 +38,7 @@ const CATEGORY_META = {
   'Household Products': { image: '/images/swedish-dishcloths.jpg' },
 };
 
-// Slide definitions for the homepage Hero carousel, keeping copy, image paths, alt text, and CTA links together.
+// Content for the hero carousel slides.
 const HERO_SLIDES = [
   {
     id: 'eco-living',
@@ -80,7 +84,7 @@ const HERO_SLIDES = [
   },
 ];
 
-// Data array driving the 4 "Why Choose EcoBasket?" cards in section 4.
+// Items rendered in the "Why Choose EcoBasket?" section.
 const WHY_CHOOSE_ITEMS = [
   {
     Icon: Leaf,
@@ -104,35 +108,25 @@ const WHY_CHOOSE_ITEMS = [
   },
 ];
 
-/**
- * HomePage component (`/`):
- * Renders the 6 editorial storefront sections, fetches live products/categories from MongoDB,
- * and manages the auto-advancing hero carousel.
- */
 const HomePage = () => {
   const { showToast } = useToast();
 
-  // Products displayed in the "Featured Products" grid (up to 4).
   const [featuredProducts, setFeaturedProducts] = useState([]);
-  // All 8 categories with live counts returned by GET /api/products/categories.
   const [categories, setCategories] = useState([]);
-  // Controls skeleton loading cards while initial homepage requests are running.
   const [loading, setLoading] = useState(true);
-  // Active index in HERO_SLIDES and pause flag when hovering/focusing the hero area.
   const [activeSlide, setActiveSlide] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
 
-  // Fetch featured products and category counts in parallel on page mount.
+  // Fetch featured products and category counts at the same time on mount.
   useEffect(() => {
     const fetchHomepageData = async () => {
       try {
-        // Promise.all runs both API calls at the same time so the page finishes loading faster.
         const [featuredRes, catRes] = await Promise.all([
           productAPI.getAll({ featured: 'true' }),
           productAPI.getCategories(),
         ]);
         const featuredList = featuredRes.data.data || [];
-        // Keep the homepage uncluttered by showing 4 featured cards.
+        // Show only the first 4 featured items on the homepage.
         setFeaturedProducts(featuredList.slice(0, 4));
         setCategories(catRes.data.data || []);
       } catch {
@@ -146,7 +140,7 @@ const HomePage = () => {
 
   const totalSlides = HERO_SLIDES.length;
 
-  // Automatically cycle hero slides every 6.5 seconds unless paused or the user prefers reduced motion.
+  // Auto-advance the hero carousel every 6.5 seconds unless paused or reduced motion is enabled.
   useEffect(() => {
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
@@ -155,24 +149,21 @@ const HomePage = () => {
 
     if (heroPaused || totalSlides <= 1 || prefersReducedMotion) return undefined;
     const timer = setInterval(() => {
-      // Modulo (%) wraps the index back to 0 after reaching the last slide.
+      // Modulo (%) wraps cleanly back to slide 0 after the last slide.
       setActiveSlide((prev) => (prev + 1) % totalSlides);
     }, 6500);
-    // Clear the timer on unmount or whenever the user manually changes slides/pauses.
     return () => clearInterval(timer);
   }, [heroPaused, totalSlides, activeSlide]);
 
-  // Step backward one slide, wrapping from index 0 to the last slide.
+  // Move to the previous or next hero slide with wrap-around indexing.
   const handlePrevSlide = () => {
     setActiveSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
   };
 
-  // Step forward one slide, wrapping from the last slide back to index 0.
   const handleNextSlide = () => {
     setActiveSlide((prev) => (prev + 1) % totalSlides);
   };
 
-  // Fallback to slide 0 if activeSlide is ever out of bounds.
   const currentSlide = HERO_SLIDES[activeSlide] || HERO_SLIDES[0];
 
   return (

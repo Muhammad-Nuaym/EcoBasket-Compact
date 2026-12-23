@@ -1,7 +1,13 @@
-// Import Express and create a modular Router for product endpoints (mounted at /api/products in server.js).
+/*
+  Routes for product endpoints (mounted at /api/products).
+
+  | Package / Module   | Purpose |
+  | express            | Creates the modular route handler. |
+  | productController  | Handles product listing, rubric, details, and admin CRUD. |
+  | protect, adminOnly | Restricts create, update, and delete routes to admins. |
+*/
 const express = require('express');
 const router = express.Router();
-// Import product browsing, rubric, and admin CRUD handlers from productController.js.
 const {
   getProducts,
   getCategories,
@@ -11,21 +17,17 @@ const {
   updateProduct,
   deleteProduct,
 } = require('../controllers/productController');
-// Import authentication and admin role-check middleware from authMiddleware.js.
 const { protect, adminOnly } = require('../middleware/authMiddleware');
 
-// Public GET routes for storefront browsing and Eco Score details.
-// IMPORTANT: Static named paths (/categories, /eco-rubric) must come BEFORE '/:id',
-// otherwise Express would treat words like "categories" or "eco-rubric" as a product ID parameter.
+// Public routes; keep named paths before /:id so they are not treated as product IDs.
 router.get('/', getProducts);
 router.get('/categories', getCategories);
 router.get('/eco-rubric', getEcoRubric);
 router.get('/:id', getProductById);
 
-// Admin-only routes: `protect` verifies the JWT first, then `adminOnly` checks role === 'admin'.
+// Admin-only product management routes.
 router.post('/', protect, adminOnly, createProduct);
 router.put('/:id', protect, adminOnly, updateProduct);
 router.delete('/:id', protect, adminOnly, deleteProduct);
 
-// Export the router so backend/server.js can mount it under /api/products.
 module.exports = router;

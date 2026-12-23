@@ -1,12 +1,17 @@
-// Import the Product Mongoose model to read, filter, create, update, and delete products in MongoDB.
+/*
+  Handles product browsing, filtering, Eco Score rubric, and admin CRUD actions.
+
+  | Package / Module   | Purpose |
+  | Product            | Reads, creates, updates, and deletes products in MongoDB. |
+  | PRODUCT_CATEGORIES | Provides the fixed list of 8 allowed categories. |
+  | ECO_SCORE_RUBRIC   | Returns the Eco Score breakdown shown on the About page. |
+  | getEcoGrade        | Converts a product's Eco Score into a letter grade label. |
+*/
 const Product = require('../models/Product');
-// Import the fixed list of 8 sustainable category names defined in Product.js.
 const { PRODUCT_CATEGORIES } = require('../models/Product');
-// Import the documented Eco Score rubric and grade helper from backend/utils/ecoScore.js.
 const { ECO_SCORE_RUBRIC, getEcoGrade } = require('../utils/ecoScore');
 
-// Lookup table mapping query-string sort keywords (from ShopPage.jsx) to MongoDB `.sort()` objects.
-// 1 = ascending order, -1 = descending order.
+// Maps sort query values to MongoDB sort directions (1 = ascending, -1 = descending).
 const SORT_OPTIONS = {
   price_asc: { price: 1 },
   price_desc: { price: -1 },
@@ -15,11 +20,7 @@ const SORT_OPTIONS = {
   name_asc: { name: 1 },
 };
 
-/**
- * Converts sustainability characteristics into a clean array of strings.
- * Parameter `value`: either an array (from API JSON) or a comma-separated string (from the Admin form).
- * Return value: an array of trimmed, non-empty strings.
- */
+// Convert sustainability tags from an array or comma-separated string into a clean array.
 const parseCharacteristics = (value) => {
   if (Array.isArray(value)) return value;
   if (typeof value === 'string') {
@@ -31,14 +32,9 @@ const parseCharacteristics = (value) => {
   return [];
 };
 
-/**
- * @desc    Get all products with optional search, category, price, ecoScore, stock filtering, and sorting
- * @route   GET /api/products
- * @access  Public (used by HomePage, ShopPage, and AdminDashboardPage)
- */
+// Return products filtered and sorted by query parameters (GET /api/products).
 const getProducts = async (req, res, next) => {
   try {
-    // Read optional URL query parameters (e.g., /api/products?category=Indoor+Plants&sort=eco_desc).
     const {
       search,
       category,
@@ -50,10 +46,10 @@ const getProducts = async (req, res, next) => {
       sort,
     } = req.query;
 
-    // Build a single MongoDB filter object dynamically based on whichever parameters the user supplied.
+    // Build a dynamic MongoDB filter from whichever query params are supplied.
     const filter = {};
 
-    // If a search keyword is provided, match it case-insensitively ('i') across 5 text fields using $or.
+    // Match the search term case-insensitively across five product fields.
     if (search && search.trim()) {
       const regex = new RegExp(search.trim(), 'i');
       filter.$or = [
@@ -65,12 +61,11 @@ const getProducts = async (req, res, next) => {
       ];
     }
 
-    // Filter by exact category name unless 'All' is selected.
     if (category && category !== 'All') {
       filter.category = category;
     }
 
-    // Apply minimum and/or maximum price filters using MongoDB comparison operators ($gte / $lte).
+    // Apply optional minimum and maximum price bounds.
     const hasMinPrice = minPrice !== undefined && minPrice !== '';
     const hasMaxPrice = maxPrice !== undefined && maxPrice !== '';
     if (hasMinPrice || hasMaxPrice) {
@@ -79,25 +74,19 @@ const getProducts = async (req, res, next) => {
       if (hasMaxPrice) filter.price.$lte = Number(maxPrice);
     }
 
-    // Filter for products whose Eco Score is at least minEcoScore.
     if (minEcoScore !== undefined && minEcoScore !== '') {
       filter.ecoScore = { $gte: Number(minEcoScore) };
     }
 
-    // Filter for homepage featured products when ?featured=true.
     if (featured === 'true') {
       filter.featured = true;
     }
 
-    // Filter for available inventory (stock > 0) when ?inStock=true.
     if (inStock === 'true') {
       filter.stock = { $gt: 0 };
     }
 
-    // Pick the requested MongoDB sort rule, or default to featured products first and newest next.
     const sortOption = SORT_OPTIONS[sort] || { featured: -1, createdAt: -1 };
-
-    // Execute the MongoDB query and sort the matching products.
     const products = await Product.find(filter).sort(sortOption);
 
     return res.status(200).json({
@@ -110,21 +99,15 @@ const getProducts = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get all 8 categories along with live product counts in each category
- * @route   GET /api/products/categories
- * @access  Public (used by Navbar dropdown, HomePage category grid, and ShopPage sidebar)
- */
+// Return all 8 categories along with live product counts (GET /api/products/categories).
 const getCategories = async (req, res, next) => {
   try {
-    // Load only the `category` field of all products and count items per category in plain JS.
     const products = await Product.find().select('category');
     const countMap = {};
     products.forEach((item) => {
       countMap[item.category] = (countMap[item.category] || 0) + 1;
     });
 
-    // Return all 8 official categories in consistent order, using 0 if any category currently has no items.
     const categories = PRODUCT_CATEGORIES.map((name) => ({
       name,
       count: countMap[name] || 0,
@@ -139,11 +122,7 @@ const getCategories = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Return documented 100-point Eco Score rubric
- * @route   GET /api/products/eco-rubric
- * @access  Public (used by AboutPage)
- */
+// Return the 100-point Eco Score rubric (GET /api/products/eco-rubric).
 const getEcoRubric = (req, res) => {
   return res.status(200).json({
     success: true,
@@ -154,16 +133,11 @@ const getEcoRubric = (req, res) => {
   });
 };
 
-/**
- * @desc    Get single product details by MongoDB ID
- * @route   GET /api/products/:id
- * @access  Public (used by ProductDetailsPage.jsx)
- */
+// Return a single product with its computed Eco Grade (GET /api/products/:id).
 const getProductById = async (req, res, next) => {
   try {
     const product = await Product.findById(req.params.id);
 
-    // Return 404 if no product exists with that ID.
     if (!product) {
       return res.status(404).json({
         success: false,
@@ -171,7 +145,6 @@ const getProductById = async (req, res, next) => {
       });
     }
 
-    // Return the product fields along with the computed Eco Grade string.
     return res.status(200).json({
       success: true,
       data: {
@@ -180,19 +153,13 @@ const getProductById = async (req, res, next) => {
       },
     });
   } catch (error) {
-    // Invalid ObjectId formats trigger Mongoose CastError and are handled by errorMiddleware.js.
     next(error);
   }
 };
 
-/**
- * @desc    Create a new sustainable product
- * @route   POST /api/products
- * @access  Private/Admin (protected by `protect` + `adminOnly` in productRoutes.js)
- */
+// Create a new product as an admin (POST /api/products).
 const createProduct = async (req, res, next) => {
   try {
-    // Destructure all product, inventory, and sustainability fields submitted by the Admin form.
     const {
       name,
       description,
@@ -214,7 +181,6 @@ const createProduct = async (req, res, next) => {
       lifecycleScore,
     } = req.body;
 
-    // Validate required product and sustainability fields before calling Product.create().
     if (!name || !description || price === undefined || !category || !image || !material || !reusability || !packagingType) {
       return res.status(400).json({
         success: false,
@@ -222,10 +188,9 @@ const createProduct = async (req, res, next) => {
       });
     }
 
-    // Normalize sustainability tags whether submitted as an array or comma-separated text.
     const characteristicsArray = parseCharacteristics(sustainabilityCharacteristics);
 
-    // Insert the new product in MongoDB; Product.js pre('save') hook automatically computes `ecoScore`.
+    // Product pre-save hook automatically calculates ecoScore from the four pillars.
     const product = await Product.create({
       name,
       description,
@@ -257,14 +222,9 @@ const createProduct = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Update an existing product or adjust its inventory
- * @route   PUT /api/products/:id
- * @access  Private/Admin (used by AdminDashboardPage edit form and +/- stock buttons)
- */
+// Update an existing product or its stock count as an admin (PUT /api/products/:id).
 const updateProduct = async (req, res, next) => {
   try {
-    // Load the existing product first so we can update only the fields sent in req.body.
     const product = await Product.findById(req.params.id);
 
     if (!product) {
@@ -274,7 +234,7 @@ const updateProduct = async (req, res, next) => {
       });
     }
 
-    // Whitelist of fields allowed to be updated (prevents unexpected fields from being written).
+    // Update only approved fields that were included in the request body.
     const updatableFields = [
       'name',
       'description',
@@ -295,22 +255,19 @@ const updateProduct = async (req, res, next) => {
       'lifecycleScore',
     ];
 
-    // Copy over only fields that were explicitly included in the request body.
     updatableFields.forEach((field) => {
       if (req.body[field] !== undefined) {
         product[field] = req.body[field];
       }
     });
 
-    // Parse sustainabilityCharacteristics separately if provided.
     if (req.body.sustainabilityCharacteristics !== undefined) {
       product.sustainabilityCharacteristics = parseCharacteristics(
         req.body.sustainabilityCharacteristics
       );
     }
 
-    // Use `.save()` instead of `findByIdAndUpdate` so the Product pre('save') hook
-    // automatically recalculates the 4-pillar Eco Score whenever scores change.
+    // Call save() so the pre-save hook recalculates ecoScore if any pillar changed.
     const updatedProduct = await product.save();
 
     return res.status(200).json({
@@ -323,11 +280,7 @@ const updateProduct = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Delete a product from the catalogue
- * @route   DELETE /api/products/:id
- * @access  Private/Admin (used by AdminDashboardPage delete button)
- */
+// Delete a product by ID as an admin (DELETE /api/products/:id).
 const deleteProduct = async (req, res, next) => {
   try {
     const product = await Product.findByIdAndDelete(req.params.id);
@@ -348,7 +301,6 @@ const deleteProduct = async (req, res, next) => {
   }
 };
 
-// Export all product handlers for backend/routes/productRoutes.js.
 module.exports = {
   getProducts,
   getCategories,

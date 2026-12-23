@@ -1,10 +1,13 @@
+/*
+  Admin orders table for filtering orders and updating delivery and COD payment status.
+
+  | Package / Module | Purpose |
+  | Link             | Opens the full order detail view for any order. |
+  | formatINR        | Formats order totals in Indian Rupees. |
+*/
 import { Link } from 'react-router-dom';
 import { formatINR } from '../../utils/currency';
 
-/**
- * AdminOrdersTab: lets administrators filter customer orders by status,
- * update order fulfillment stage, and mark COD cash collection separately.
- */
 const AdminOrdersTab = ({
   orders,
   orderStatusFilter,

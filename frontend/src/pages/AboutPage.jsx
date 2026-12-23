@@ -1,20 +1,21 @@
-// Import React hooks to load the live Eco Score rubric from the backend API.
+/*
+  About page explaining EcoBasket's mission and showing the live 4-pillar Eco Score rubric.
+
+  | Package / Hook | Purpose |
+  | useState       | Stores the rubric items returned by the backend. |
+  | useEffect      | Loads the rubric once when the page mounts. |
+  | productAPI     | Calls `GET /api/products/eco-rubric`. |
+*/
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Award, Truck, PackageCheck, ArrowRight } from 'lucide-react';
 import { productAPI } from '../services/api';
 import { BotanicalSprig } from '../components/SectionDecor';
 
-/**
- * AboutPage component (`/about`):
- * Explains EcoBasket's sustainability principles and renders the 4-pillar Eco Score rubric
- * fetched directly from GET /api/products/eco-rubric so descriptions always match backend/utils/ecoScore.js.
- */
 const AboutPage = () => {
-  // Stores the 4 rubric objects ({ key, label, maxScore, description }) returned by the backend.
   const [rubric, setRubric] = useState([]);
 
-  // Fetch the official Eco Score rubric once when AboutPage mounts.
+  // Fetch the official Eco Score rubric so it always matches backend/utils/ecoScore.js.
   useEffect(() => {
     productAPI
       .getEcoRubric()

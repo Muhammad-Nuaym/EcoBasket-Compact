@@ -1,6 +1,13 @@
-// Import useState to track form inputs, password visibility, errors, and submission state.
+/*
+  Login page with email/password authentication, password toggle, and demo account quick-fill.
+
+  | Package / Hook | Purpose |
+  | useState       | Manages form inputs, password visibility, error, and loading state. |
+  | useNavigate    | Redirects the user after a successful login. |
+  | useLocation    | Returns users to the protected page they originally requested. |
+  | useAuth        | Calls `login()` to authenticate and store the JWT session. |
+*/
 import { useState } from 'react';
-// Import React Router hooks: useNavigate redirects after login; useLocation reads any `from` redirect target.
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   LogIn,
@@ -13,36 +20,26 @@ import {
   Lock,
   User,
 } from 'lucide-react';
-// Import useAuth to call `login(email, password)` from AuthContext.
 import { useAuth } from '../context/AuthContext';
 import BrandLogo from '../components/BrandLogo';
 import SafeImage from '../components/SafeImage';
 import AuthBenefitsStrip from '../components/AuthBenefitsStrip';
 import { BotanicalSprig, BotanicalWatermark } from '../components/SectionDecor';
 
-/**
- * LoginPage component (`/login`):
- * Authenticates customers and administrators, persists the JWT via AuthContext,
- * provides quick-fill demo buttons for viva demonstration, and redirects to the intended destination.
- */
 const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  // If ProtectedRoute sent the user here from /checkout or /admin, return them there after login.
+  // Return to the protected route that redirected here, or default to home.
   const redirectTo = location.state?.from?.pathname || '/';
 
-  // Controlled form state for email, password, password visibility toggle, error banner, and loading flag.
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  /**
-   * Submits login credentials to POST /api/auth/login via AuthContext.
-   * Sends admin accounts straight to /admin unless they were trying to reach another specific page.
-   */
+  // Submit credentials via AuthContext and send admins directly to /admin when appropriate.
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -67,7 +64,7 @@ const LoginPage = () => {
     }
   };
 
-  // Convenience helper filling the form with seeded demo credentials for quick testing/demonstration.
+  // Pre-fill demo account credentials for quick testing and viva demonstration.
   const fillDemoCredentials = (demoEmail, demoPassword) => {
     setError('');
     setEmail(demoEmail);
